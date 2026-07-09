@@ -1,0 +1,2872 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nahu Defender: Ultra Cartoon Garden Arena</title>
+    <!-- Tailwind CSS for premium UI styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for authentic Arabic & clean modern aesthetics -->
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@300;400;600;700;900&family=Reem+Kufi:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tone.js for premium sound effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <style>
+        .font-amiri { font-family: 'Amiri', serif; }
+        .font-reem { font-family: 'Reem Kufi', sans-serif; }
+        .font-inter { font-family: 'Inter', sans-serif; }
+        
+        /* Wooden styling inspired by PvZ Seed Bank UI */
+        .wood-bank {
+            background: linear-gradient(180deg, #854d0e 0%, #451a03 100%);
+            border: 4px solid #b45309;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6), inset 0 2px 4px rgba(255, 255, 255, 0.2);
+        }
+        
+        .sun-box {
+            background-color: #fef08a;
+            border: 2px solid #ca8a04;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .seed-packet-classic {
+            background-color: #f5f5f4;
+            border: 2.5px solid #451a03;
+            box-shadow: inset 0 1px 3px rgba(255,255,255,0.8), 0 3px 6px rgba(0,0,0,0.4);
+            transition: all 0.15s ease-in-out;
+            cursor: pointer;
+        }
+        .seed-packet-classic:hover:not(.opacity-50) {
+            transform: translateY(-3px);
+            border-color: #fbbf24;
+            box-shadow: 0 6px 12px rgba(251, 191, 36, 0.4);
+        }
+        .seed-packet-classic.selected {
+            border-color: #fbbf24 !important;
+            background-color: #fef08a !important;
+            box-shadow: 0 0 12px #fbbf24;
+        }
+
+        /* Blue Shiny PvZ Menu Button */
+        .menu-btn-classic {
+            background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+            border: 2.5px solid #bfdbfe;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.5), inset 0 1.5px 3px rgba(255, 255, 255, 0.4);
+            text-shadow: 0 1.5px 3px rgba(0, 0, 0, 0.8);
+        }
+        .menu-btn-classic:hover {
+            background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%);
+        }
+
+        /* Screen Shake for explosions and hits */
+        @keyframes shake {
+            0%, 100% { transform: translate(0, 0); }
+            10%, 30%, 50%, 70%, 90% { transform: translate(-4px, 3px); }
+            20%, 40%, 60%, 80% { transform: translate(4px, -3px); }
+        }
+        .screen-shake {
+            animation: shake 0.3s ease-in-out;
+        }
+
+        .animate-spin-slow {
+            animation: spin 12s linear infinite;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-inter h-screen w-screen flex flex-col justify-between overflow-hidden select-none">
+
+    <div id="game-wrapper" class="w-full h-full flex flex-col justify-between relative overflow-hidden">
+
+        <!-- Start & Audio Activation Screen -->
+        <div id="start-screen" class="fixed inset-0 z-50 bg-slate-950/98 flex flex-col items-center justify-center p-4 text-center">
+            <div class="max-w-3xl w-full bg-slate-900 border-4 border-amber-500 rounded-3xl p-6 md:p-10 shadow-2xl relative overflow-hidden">
+                <div class="absolute -top-12 -left-12 w-40 h-40 bg-amber-500/5 rounded-full border-4 border-amber-500/10 pointer-events-none"></div>
+                <div class="absolute -bottom-12 -right-12 w-40 h-40 bg-amber-500/5 rounded-full border-4 border-amber-500/10 pointer-events-none"></div>
+
+                <div class="text-emerald-500 text-8xl mb-4 animate-bounce">
+                    <i class="fa-solid fa-mosque animate-pulse text-amber-500"></i>
+                </div>
+                <h1 class="text-4xl md:text-5xl font-reem font-bold text-amber-400 mb-2 tracking-wide uppercase">NAHU DEFENDER 3D</h1>
+                <h2 class="text-xl md:text-2xl font-amiri text-purple-400 mb-2 font-bold">حامي النحو: معركة الحديقة الكلاسيكية</h2>
+                
+                <div class="inline-block bg-purple-500/20 text-purple-300 border border-purple-500/30 text-xs px-4 py-1.5 rounded-full font-bold uppercase mb-6 tracking-widest">
+                    🏡 Grafik Realistik Edisi Klasik PvZ
+                </div>
+                
+                <p class="text-slate-300 mb-6 text-sm md:text-base leading-relaxed text-center">
+                    Pertahankan halaman rumput daripada serangan zombi tatabahasa di sebelah kanan jalan raya! Jawab soalan Nahu Arab dengan tepat untuk mengumpul Kalam dengan pantas dan melancarkan tembakan kombo pahlawan!
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs mb-8">
+                    <div class="bg-slate-950/80 p-3 rounded-2xl border border-emerald-500/30 flex flex-col items-center">
+                        <span class="text-emerald-400 font-bold block mb-1">1. مفعول مطلق (Penegas)</span>
+                        <span class="text-[11px] text-slate-300">Sebunyi / seiras dengan kata kerja di depan.</span>
+                    </div>
+                    <div class="bg-slate-950/80 p-3 rounded-2xl border border-amber-500/30 flex flex-col items-center">
+                        <span class="text-amber-400 font-bold block mb-1">2. مفعول فيه (Masa/Tempat)</span>
+                        <span class="text-[11px] text-slate-300">Menunjuk kedudukan arah atau waktu kejadian.</span>
+                    </div>
+                    <div class="bg-slate-950/80 p-3 rounded-2xl border border-cyan-500/30 flex flex-col items-center">
+                        <span class="text-cyan-400 font-bold block mb-1">3. مفعول معه (Penyertaan)</span>
+                        <span class="text-[11px] text-slate-300">Ada huruf <strong>Waw (و)</strong> ("bersama") sebelumnya.</span>
+                    </div>
+                </div>
+
+                <div class="mb-8 bg-slate-950/50 border border-slate-800 p-4 rounded-2xl">
+                    <span class="text-amber-400 font-bold text-sm block mb-3 uppercase tracking-widest"><i class="fa-solid fa-shield-halved mr-1"></i> Pilih Tahap Kesukaran</span>
+                    <div class="grid grid-cols-3 gap-3">
+                        <button type="button" onclick="selectDifficulty('easy')" id="diff-easy" class="py-3 px-2 rounded-xl border-2 border-emerald-500 bg-emerald-950/20 text-emerald-400 font-black text-xs md:text-sm hover:bg-emerald-900/30 transition-all active:scale-95">
+                            🟢 MUDAH
+                        </button>
+                        <button type="button" onclick="selectDifficulty('medium')" id="diff-medium" class="py-3 px-2 rounded-xl border-2 border-amber-500 bg-amber-500 text-slate-950 font-black text-xs md:text-sm transition-all active:scale-95 shadow-lg shadow-amber-500/20">
+                            🟡 SEDERHANA
+                        </button>
+                        <button type="button" onclick="selectDifficulty('hard')" id="diff-hard" class="py-3 px-2 rounded-xl border-2 border-red-500 bg-red-950/20 text-red-400 font-black text-xs md:text-sm hover:bg-red-900/30 transition-all active:scale-95">
+                            🔴 SUKAR
+                        </button>
+                    </div>
+                </div>
+
+                <button id="btn-start" class="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-black text-xl py-4 px-8 rounded-2xl shadow-lg hover:shadow-purple-500/20 active:scale-[0.98] transition-all flex items-center justify-center gap-3">
+                    <i class="fa-solid fa-gamepad text-xl"></i> MULA PERTAHANAN PENUH MONITOR
+                </button>
+            </div>
+        </div>
+
+        <!-- Huge Wave Alert Overlay -->
+        <div id="wave-overlay" class="fixed inset-0 z-40 bg-red-950/90 backdrop-blur-sm hidden flex-col items-center justify-center pointer-events-none transition-opacity duration-500">
+            <div class="text-center animate-bounce">
+                <div class="text-red-500 text-9xl mb-4 drop-shadow-[0_0_35px_rgba(239,68,68,0.9)]">
+                    <i class="fa-solid fa-biohazard animate-ping"></i>
+                </div>
+                <h2 id="wave-alert-title" class="text-5xl md:text-7xl font-reem font-bold text-red-500 tracking-widest mb-2">AMARAN GELOMBANG BESAR!</h2>
+                <p id="boss-name-announcement" class="text-2xl md:text-4xl font-amiri text-amber-300 font-bold uppercase tracking-widest">Zombi Menjadi Semakin Kebal!</p>
+                <div class="h-3 w-120 bg-red-600 mx-auto mt-4 rounded-full shadow-lg shadow-red-500/50"></div>
+            </div>
+        </div>
+
+        <!-- Victory Screen Modal -->
+        <div id="victory-screen" class="fixed inset-0 z-50 bg-slate-950/95 hidden flex-col items-center justify-center p-4">
+            <div class="max-w-2xl w-full bg-slate-900 border-4 border-amber-400 rounded-3xl p-8 shadow-2xl text-center gold-border my-8">
+                <div class="text-amber-400 text-8xl mb-4 animate-bounce">
+                    <i class="fa-solid fa-trophy animate-pulse"></i>
+                </div>
+                <h1 class="text-3xl md:text-5xl font-reem font-bold text-amber-400 mb-2">🏆 PEJUANG NAHU CEMERLANG!</h1>
+                <p class="text-xl text-emerald-400 font-amiri font-bold mb-6">لقد نجحت في حماية حديقة النحو من غزو الجهل العظيم!</p>
+                
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8 text-center">
+                    <div class="bg-slate-950/80 p-4 rounded-2xl border border-amber-500/20">
+                        <span class="text-xs text-slate-400 block mb-1">Skor Akhir</span>
+                        <span id="v-score" class="text-2xl font-black text-amber-400">0</span>
+                    </div>
+                    <div class="bg-slate-950/80 p-4 rounded-2xl border border-amber-500/20">
+                        <span class="text-xs text-slate-400 block mb-1">Ketepatan</span>
+                        <span id="v-accuracy" class="text-2xl font-black text-emerald-400">0%</span>
+                    </div>
+                    <div class="bg-slate-950/80 p-4 rounded-2xl border border-amber-500/20">
+                        <span class="text-xs text-slate-400 block mb-1">Kombo Tertinggi</span>
+                        <span id="v-combo" class="text-2xl font-black text-cyan-400">0</span>
+                    </div>
+                    <div class="bg-slate-950/80 p-4 rounded-2xl border border-amber-500/20">
+                        <span class="text-xs text-slate-400 block mb-1">Pangkat Akhir</span>
+                        <span id="v-rank" class="text-sm font-bold text-amber-300 flex items-center justify-center h-8">Wira Muda</span>
+                    </div>
+                </div>
+
+                <button onclick="window.location.reload()" class="bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-600 hover:to-yellow-700 text-slate-950 font-black text-lg py-4 px-10 rounded-2xl shadow-lg active:scale-95 transition-all">
+                    MAIN LAGI <i class="fa-solid fa-rotate-left ml-2"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- GameOver Screen Modal -->
+        <div id="gameover-screen" class="fixed inset-0 z-50 bg-slate-950/98 hidden flex-col items-center justify-center p-4">
+            <div class="max-w-md w-full bg-slate-900 border-4 border-red-600 rounded-3xl p-8 shadow-2xl text-center ruby-glow">
+                <div class="text-red-500 text-8xl mb-4 animate-pulse">
+                    <i class="fa-solid fa-heart-crack"></i>
+                </div>
+                <h1 class="text-3xl font-reem font-bold text-red-500 mb-2">BENTENG DITEMBUSI!</h1>
+                <p class="text-slate-400 mb-6">Zombi nahu telah memecah masuk ke dalam rumah! Pembelajaran anda terpaksa diulang semula.</p>
+
+                <div class="grid grid-cols-2 gap-4 mb-6">
+                    <div class="bg-slate-950/60 p-3 rounded-xl">
+                        <span class="text-xs text-slate-400 block">Skor</span>
+                        <span id="go-score" class="text-xl font-bold text-amber-400">0</span>
+                    </div>
+                    <div class="bg-slate-950/60 p-3 rounded-xl">
+                        <span class="text-xs text-slate-400 block">Kombo Maks</span>
+                        <span id="go-combo" class="text-xl font-bold text-cyan-400">0</span>
+                    </div>
+                </div>
+
+                <button onclick="window.location.reload()" class="w-full bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-600 hover:to-rose-700 text-white font-extrabold py-3 px-6 rounded-xl shadow-lg transition-all active:scale-[0.98]">
+                    CUBA SEMULA <i class="fa-solid fa-rotate-left ml-2"></i>
+                </button>
+            </div>
+        </div>
+
+        <header class="bg-slate-900 border-b border-amber-600 py-2.5 px-4 shadow-xl z-10 w-full">
+            <div class="w-full flex flex-wrap items-center justify-between gap-3">
+                <!-- Branding & Menu Button -->
+                <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-2">
+                        <div class="bg-gradient-to-br from-purple-500 to-indigo-600 text-white p-2 rounded-xl text-lg flex items-center justify-center shadow-lg">
+                            <i class="fa-solid fa-book-journal-whills"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-md md:text-lg font-reem font-bold tracking-wide text-amber-400 leading-none">NAHU DEFENDER 3D</h1>
+                            <span class="text-[10px] text-slate-400 font-bold tracking-wider">REPLICATED CLASSIC 2.5D ENGINE</span>
+                        </div>
+                    </div>
+                    <button onclick="toggleInstructionModal()" class="menu-btn-classic px-4 py-1.5 rounded-lg text-xs font-black text-white uppercase tracking-widest active:scale-95 transition-all">
+                        Menu
+                    </button>
+                </div>
+
+                <!-- Stats Dashboard (Sistem Nyawa Dibuang Sesuai Permintaan) -->
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <!-- Score -->
+                    <div class="bg-slate-950/80 px-3 py-1.5 rounded-xl border border-slate-800 flex items-center gap-2">
+                        <span class="text-slate-400 font-bold tracking-wider text-[10px]">SKOR</span>
+                        <span id="stat-score" class="text-emerald-400 font-extrabold text-sm min-w-[50px] text-right">0</span>
+                    </div>
+                    <!-- Wave Info Timer -->
+                    <div id="prep-timer-box" class="bg-purple-500/20 border border-purple-500 px-3 py-1.5 rounded-xl flex items-center gap-1.5">
+                        <i class="fa-solid fa-clock text-purple-400 animate-pulse"></i>
+                        <span id="stat-wave-state" class="text-purple-300 font-extrabold text-xs">Masa: 60s</span>
+                    </div>
+                    <!-- Combo badge -->
+                    <div id="combo-container" class="bg-gradient-to-r from-cyan-500/20 to-blue-500/20 px-3 py-1.5 rounded-xl border border-cyan-500/50 flex items-center gap-1.5 opacity-0 scale-90 transition-all duration-300">
+                        <span class="text-cyan-400 uppercase font-black tracking-wider text-[10px]">COMBO</span>
+                        <span id="stat-combo" class="text-cyan-300 font-black text-sm">0</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 w-full grid grid-cols-1 lg:grid-cols-12 overflow-hidden items-stretch p-3 gap-3">
+            
+            <!-- Left Side Panel (3/12 width): Question Center & AI spellcaster -->
+            <div class="lg:col-span-3 flex flex-col gap-3 justify-between h-full overflow-y-auto pr-1">
+                <!-- Question Center -->
+                <div id="question-card" class="bg-slate-900 border-2 border-slate-800 rounded-3xl p-4 shadow-2xl flex-1 flex flex-col justify-between min-h-[300px] transition-transform duration-200">
+                    <div>
+                        <!-- Question Header -->
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-3">
+                            <span class="text-slate-400 text-[10px] font-bold uppercase tracking-wider"><i class="fa-solid fa-circle-question text-emerald-400 mr-1"></i> Soalan Nahu Pintar</span>
+                            <div class="flex items-center gap-1">
+                                <button onclick="requestNewAIQuestion()" id="btn-generate-ai" class="text-[9px] bg-purple-600 hover:bg-purple-700 text-white font-bold px-2 py-1 rounded-full flex items-center gap-1 transition-all">
+                                    <i class="fa-solid fa-wand-magic-sparkles animate-spin"></i> Jana AI
+                                </button>
+                                <span id="question-topic" class="text-[9px] bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full font-black">EASY</span>
+                            </div>
+                        </div>
+
+                        <!-- Sentence Presentation -->
+                        <div class="text-center bg-slate-950/80 rounded-2xl p-3 border border-slate-800/80 relative overflow-hidden flex flex-col justify-center items-center min-h-[100px]">
+                            <!-- Spinner overlay for loading questions -->
+                            <div id="ai-question-loader" class="absolute inset-0 bg-slate-950/90 hidden items-center justify-center z-10">
+                                <div class="text-center">
+                                    <i class="fa-solid fa-book-open-reader text-purple-400 text-2xl animate-bounce"></i>
+                                    <span class="text-[10px] text-purple-300 block mt-1">Membaca Kitab AI...</span>
+                                </div>
+                            </div>
+
+                            <div class="absolute top-1 right-1 text-slate-800/30 text-base"><i class="fa-solid fa-book-open"></i></div>
+                            <span class="text-slate-400 text-[10px] mb-1 block font-medium">Klasifikasikan perkataan <span class="text-amber-400 font-bold underline">Kuning</span>:</span>
+                            <div id="arabic-sentence-display" class="font-amiri text-xl md:text-2xl text-slate-100 font-bold tracking-wide leading-normal">
+                                <!-- Dynamic Question content -->
+                            </div>
+                        </div>
+
+                        <!-- Interactive smart helper tip for beginners -->
+                        <div class="mt-2 bg-emerald-950/40 border border-emerald-500/20 rounded-xl p-2 flex items-start gap-1.5">
+                            <i class="fa-solid fa-circle-info text-emerald-400 text-xs mt-0.5"></i>
+                            <div class="flex-1">
+                                <span class="text-[9px] font-black text-emerald-400 uppercase tracking-wider block">Kata Kunci Pemula:</span>
+                                <p id="beginner-tip-text" class="text-[11px] text-slate-300 leading-normal">Mencari petunjuk...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Answers Choices Panel -->
+                    <div class="space-y-1 mt-2" id="options-panel">
+                        <button onclick="handleAnswer('مفعول مطلق')" class="option-btn w-full bg-slate-800/90 hover:bg-slate-700 active:bg-slate-900 text-slate-200 hover:text-white py-1.5 px-2.5 rounded-xl font-bold border border-slate-700 hover:border-emerald-500/40 transition-all flex items-center justify-between text-[11px]">
+                            <div class="flex flex-col text-left">
+                                <span class="font-bold text-emerald-300 text-xs">مَفْعُول مُطْلَق (Mutlaq)</span>
+                                <span class="text-[8.5px] text-slate-400 font-normal">Sebutannya seiras kata kerja utama.</span>
+                            </div>
+                        </button>
+                        <button onclick="handleAnswer('مفعول فيه')" class="option-btn w-full bg-slate-800/90 hover:bg-slate-700 active:bg-slate-900 text-slate-200 hover:text-white py-1.5 px-2.5 rounded-xl font-bold border border-slate-700 hover:border-amber-500/40 transition-all flex items-center justify-between text-[11px]">
+                            <div class="flex flex-col text-left">
+                                <span class="font-bold text-amber-300 text-xs">مَفْعُول فِيه (Fih)</span>
+                                <span class="text-[8.5px] text-slate-400 font-normal">Menjelaskan masa / tempat kejadian.</span>
+                            </div>
+                        </button>
+                        <button onclick="handleAnswer('مفعول معه')" class="option-btn w-full bg-slate-800/90 hover:bg-slate-700 active:bg-slate-900 text-slate-200 hover:text-white py-1.5 px-2.5 rounded-xl font-bold border border-slate-700 hover:border-cyan-500/40 transition-all flex items-center justify-between text-[11px]">
+                            <div class="flex flex-col text-left">
+                                <span class="font-bold text-cyan-300 text-xs">مَفْعُول مَعَه (Ma'ah)</span>
+                                <span class="text-[8.5px] text-slate-400 font-normal">Didahului oleh huruf 'Waw (و)'.</span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <!-- Translation & AI Coach Box -->
+                    <div class="mt-2 pt-2 border-t border-slate-800 flex flex-col gap-1.5">
+                        <p id="question-translation" class="text-[10px] text-slate-400 italic font-medium text-center">Maksud: ...</p>
+                        <button onclick="askAIUstaz()" id="btn-ask-ustaz" class="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white text-[10px] font-bold py-1.5 px-3 rounded-xl flex items-center justify-center gap-1 shadow transition-all">
+                            <i class="fa-solid fa-brain-circuit animate-pulse"></i> Tanya Ustaz AI
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Menara Sihir AI -->
+                <div class="bg-gradient-to-b from-purple-950/50 to-slate-900 border-2 border-purple-500/40 rounded-3xl p-3 shadow-xl flex flex-col justify-between gap-1">
+                    <div class="flex items-center justify-between border-b border-purple-500/20 pb-1">
+                        <span class="text-purple-300 text-xs font-bold uppercase tracking-wider"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Menara Mantra Sihir AI</span>
+                    </div>
+                    <p class="text-[9px] text-slate-300 leading-tight">
+                        Tulis mantra sihir bebas anda. AI akan menterjemahkannya menjadi tindakan medan perang!
+                    </p>
+                    <div class="flex gap-2">
+                        <input type="text" id="ai-spell-input" placeholder="Contoh: Hembusan ais beku..." class="flex-1 bg-slate-950/80 border border-purple-500/30 rounded-xl px-2 py-1 text-[10px] focus:outline-none focus:border-purple-400 text-slate-100 placeholder-slate-500">
+                        <button onclick="castAISpell()" id="btn-cast-spell" class="bg-purple-600 hover:bg-purple-700 text-white font-bold text-[9px] px-2.5 py-1 rounded-xl flex items-center gap-1 transition-all shadow-lg active:scale-95">
+                            Jampi!
+                        </button>
+                    </div>
+                    <div id="ai-spell-response" class="hidden text-[9px] bg-slate-950/60 border border-purple-500/20 p-1.5 rounded-xl text-purple-300 leading-relaxed italic">
+                        Mantra sedang dibaca...
+                    </div>
+                </div>
+
+                <!-- Battle Logger -->
+                <div class="bg-slate-900 border border-slate-800 rounded-3xl p-3 h-[90px] flex flex-col justify-between shadow-inner">
+                    <div class="flex items-center justify-between text-[9px] text-slate-400 font-bold uppercase mb-1 border-b border-slate-800 pb-1 font-inter">
+                        <span>Laporan Medan Perang</span>
+                    </div>
+                    <div id="log-history" class="overflow-y-auto space-y-0.5 text-[10px] pr-1 flex-1">
+                        <div class="text-slate-500 italic text-center pt-1">Sedia mempertahankan taman nahu...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Grid (9/12 width): Game Board Canvas and Wood Seed Bank -->
+            <div class="lg:col-span-9 flex flex-col gap-3 bg-slate-900 border border-slate-800 rounded-3xl p-3 shadow-2xl relative h-full">
+                
+                <div class="wood-bank p-2.5 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-2xl">
+                    <div class="flex items-center gap-4">
+                        <!-- Sun Counter Bank Slot -->
+                        <div class="flex flex-col items-center">
+                            <!-- Glowing Sun Icon -->
+                            <div class="w-12 h-12 rounded-full bg-yellow-400/25 border-2 border-yellow-400 flex items-center justify-center animate-pulse shadow-lg">
+                                <i class="fa-solid fa-sun text-yellow-300 text-xl animate-spin-slow"></i>
+                            </div>
+                            <!-- Sun Energy scoreboard -->
+                            <div id="sun-hud-target" class="sun-box px-3 py-0.5 mt-1 rounded shadow-md text-center min-w-[75px] transition-all duration-100">
+                                <span class="text-slate-950 font-black text-xs md:text-sm" id="stat-sun">200</span>
+                            </div>
+                        </div>
+
+                        <!-- Card Packets Row matching layout of PvZ Seed Bank -->
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <!-- Sunflower card: cost 50 -->
+                            <div onclick="selectSeed('scholar')" id="seed-scholar" class="seed-packet-classic rounded-lg p-1 w-[80px] h-[95px] flex flex-col justify-between items-center text-center">
+                                <span class="text-[9px] font-black text-slate-800 leading-none">Sunflower</span>
+                                <div class="w-8 h-8 rounded-full bg-amber-500/10 flex items-center justify-center text-amber-500 my-1">
+                                    <i class="fa-solid fa-sun text-sm animate-spin-slow"></i>
+                                </div>
+                                <div class="w-full bg-stone-300 py-0.5 text-center rounded text-[9px] font-black text-stone-900">50</div>
+                            </div>
+
+                            <!-- Peashooter card: cost 100 -->
+                            <div onclick="selectSeed('canon')" id="seed-canon" class="seed-packet-classic rounded-lg p-1 w-[80px] h-[95px] flex flex-col justify-between items-center text-center">
+                                <span class="text-[9px] font-black text-slate-800 leading-none">Peashooter</span>
+                                <div class="w-8 h-8 rounded-full bg-emerald-500/10 flex items-center justify-center text-emerald-500 my-1">
+                                    <i class="fa-solid fa-leaf text-sm"></i>
+                                </div>
+                                <div class="w-full bg-stone-300 py-0.5 text-center rounded text-[9px] font-black text-stone-900">100</div>
+                            </div>
+
+                            <!-- Snow Pea card: cost 125 -->
+                            <div onclick="selectSeed('snow_canon')" id="seed-snow-canon" class="seed-packet-classic rounded-lg p-1 w-[80px] h-[95px] flex flex-col justify-between items-center text-center">
+                                <span class="text-[9px] font-black text-slate-800 leading-none">Snow Pea</span>
+                                <div class="w-8 h-8 rounded-full bg-cyan-500/10 flex items-center justify-center text-cyan-500 my-1">
+                                    <i class="fa-solid fa-snowflake text-sm"></i>
+                                </div>
+                                <div class="w-full bg-stone-300 py-0.5 text-center rounded text-[9px] font-black text-stone-900">125</div>
+                            </div>
+
+                            <!-- Repeater card: cost 140 -->
+                            <div onclick="selectSeed('double_canon')" id="seed-double-canon" class="seed-packet-classic rounded-lg p-1 w-[80px] h-[95px] flex flex-col justify-between items-center text-center">
+                                <span class="text-[9px] font-black text-slate-800 leading-none">Repeater</span>
+                                <div class="w-8 h-8 rounded-full bg-green-500/10 flex items-center justify-center text-green-500 my-1">
+                                    <i class="fa-solid fa-angles-right text-sm"></i>
+                                </div>
+                                <div class="w-full bg-stone-300 py-0.5 text-center rounded text-[9px] font-black text-stone-900">140</div>
+                            </div>
+
+                            <!-- Wall-nut card: cost 50 -->
+                            <div onclick="selectSeed('walnut')" id="seed-walnut" class="seed-packet-classic rounded-lg p-1 w-[80px] h-[95px] flex flex-col justify-between items-center text-center">
+                                <span class="text-[9px] font-black text-slate-800 leading-none">Wall-nut</span>
+                                <div class="w-8 h-8 rounded-full bg-orange-500/10 flex items-center justify-center text-orange-500 my-1">
+                                    <i class="fa-solid fa-cookie text-sm"></i>
+                                </div>
+                                <div class="w-full bg-stone-300 py-0.5 text-center rounded text-[9px] font-black text-stone-900">50</div>
+                            </div>
+
+                            <!-- Potato Mine card: cost 25 -->
+                            <div onclick="selectSeed('potato_mine')" id="seed-potato-mine" class="seed-packet-classic rounded-lg p-1 w-[80px] h-[95px] flex flex-col justify-between items-center text-center">
+                                <span class="text-[9px] font-black text-slate-800 leading-none">Potato Mine</span>
+                                <div class="w-8 h-8 rounded-full bg-yellow-500/10 flex items-center justify-center text-yellow-500 my-1">
+                                    <i class="fa-solid fa-land-mine-on text-sm"></i>
+                                </div>
+                                <div class="w-full bg-stone-300 py-0.5 text-center rounded text-[9px] font-black text-stone-900">25</div>
+                            </div>
+
+                            <!-- Cherry Bomb card: cost 150 -->
+                            <div onclick="selectSeed('cherry_bomb')" id="seed-cherry-bomb" class="seed-packet-classic rounded-lg p-1 w-[80px] h-[95px] flex flex-col justify-between items-center text-center">
+                                <span class="text-[9px] font-black text-slate-800 leading-none">Cherry Bomb</span>
+                                <div class="w-8 h-8 rounded-full bg-red-500/10 flex items-center justify-center text-red-500 my-1">
+                                    <i class="fa-solid fa-bomb text-sm"></i>
+                                </div>
+                                <div class="w-full bg-stone-300 py-0.5 text-center rounded text-[9px] font-black text-stone-900">150</div>
+                            </div>
+
+                            <!-- Shovel / Korek Tool -->
+                            <div onclick="selectSeed('shovel')" id="seed-shovel" class="seed-packet-classic rounded-lg p-1 w-[60px] h-[95px] flex flex-col justify-between items-center text-center animate-pulse">
+                                <span class="text-[9px] font-black text-red-700 leading-none">Korek</span>
+                                <div class="w-8 h-8 rounded-full bg-red-500/20 flex items-center justify-center text-red-600 my-1">
+                                    <i class="fa-solid fa-trash-can text-sm"></i>
+                                </div>
+                                <div class="w-full bg-red-600 py-0.5 text-center rounded text-[9px] font-black text-white">Buang</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative w-full flex-1 bg-slate-950 rounded-2xl overflow-hidden border-2 border-stone-700 shadow-2xl">
+                    <canvas id="gameCanvas" class="w-full h-full block cursor-pointer"></canvas>
+                </div>
+                
+                <div class="flex items-center justify-between text-[11px] text-slate-400 px-1">
+                    <span><i class="fa-solid fa-circle-info mr-1 text-amber-500 animate-pulse"></i> Kesulitan Gelombang Kebal: Setiap Wave menaikkan kesihatan zombi secara drastik! Jawab dengan betul untuk merembeskan serangan segera!</span>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer Info -->
+        <footer class="bg-slate-950 border-t border-slate-900 py-2 text-center text-[11px] text-slate-500 px-4 w-full">
+            <div class="w-full flex flex-col sm:flex-row items-center justify-between gap-1">
+                <p>© 2026 Pelindung Nahu Arab (Edisi Klasik) Replica. Hak Terpelihara.</p>
+                <div class="flex items-center gap-4">
+                    <span class="hover:text-amber-500 transition-colors cursor-pointer font-bold animate-pulse text-[11px]" onclick="toggleInstructionModal()"><i class="fa-solid fa-circle-question mr-1 text-amber-400"></i> Buku Rujukan Nahu Pintar</span>
+                </div>
+            </div>
+        </footer>
+
+        <!-- Info/Guide Guide Modal -->
+        <div id="instruction-modal" class="fixed inset-0 z-50 bg-slate-900/95 hidden items-center justify-center p-4">
+            <div class="max-w-lg w-full bg-slate-800 border-2 border-amber-500 rounded-3xl p-6 shadow-2xl overflow-y-auto max-h-[90vh]">
+                <div class="flex items-center justify-between border-b border-slate-700 pb-3 mb-4">
+                    <h3 class="text-xl font-reem font-bold text-amber-400">PANDUAN TATABAHASA NAHU ARAB</h3>
+                    <button onclick="toggleInstructionModal()" class="text-slate-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                
+                <div class="space-y-4 text-slate-300 text-sm">
+                    <div>
+                        <h4 class="font-bold text-amber-400 font-reem mb-1">1. المفعول المطلق (Maf'ul Mutlaq)</h4>
+                        <p class="leading-relaxed text-xs">Kata terbitan (Masdar) daripada kata kerja yang sama dalam ayat. Berfungsi mengukuhkan perbuatan atau menyatakan kuantiti.</p>
+                        <p class="mt-1 text-emerald-300 font-amiri text-right bg-slate-900/40 p-2 rounded text-base">ضَرَبْتُ الْكُرَةَ <span class="text-amber-400 underline font-bold">ضَرْبًا</span></p>
+                        <span class="text-[11px] text-emerald-400 italic block mt-1">Petunjuk Pintar: Perkataan <span class="font-bold">ضَرْبًا</span> sebunyi dengan kata kerja <span class="font-bold">ضَرَبْتُ</span> di permulaan!</span>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-amber-400 font-reem mb-1">2. المفعول فيه (Adverb / Masa & Tempat)</h4>
+                        <p class="leading-relaxed text-xs">Menerangkan waktu kejadian berlaku (zaman)atau posisi/arah (makan).</p>
+                        <p class="mt-1 text-amber-300 font-amiri text-right bg-slate-900/40 p-2 rounded text-base">جَلَسْتُ <span class="text-amber-400 underline font-bold">تَحْتَ</span> الشَّجَرَةِ / سَافَرْتُ <span class="text-amber-400 underline font-bold">لَيْلًا</span></p>
+                        <span class="text-[11px] text-amber-400 italic block mt-1">Petunjuk Pintar: Mencari penanda masa seperti malam, siang, pagi, atau tempat seperti bawah, atas, depan!</span>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-amber-400 font-reem mb-1">3. المفعول معه (Maf'ul Ma'ah)</h4>
+                        <p class="leading-relaxed text-xs">Kata nama selepas huruf Waw (Waw al-Ma'iyyah) yang bermaksud "bersama" atau "seiring dengan".</p>
+                        <p class="mt-1 text-cyan-300 font-amiri text-right bg-slate-900/40 p-2 rounded text-base">سِرْتُ <span class="text-amber-400 underline font-bold">وَالنَّهْرَ</span></p>
+                        <span class="text-[11px] text-cyan-400 italic block mt-1">Petunjuk Pintar: Cari huruf <span class="font-bold">وَ (Waw)</span> yang bermaksud "bersama" sebelum perkataan bergaris!</span>
+                    </div>
+                </div>
+                
+                <button onclick="toggleInstructionModal()" class="mt-6 w-full bg-slate-700 hover:bg-slate-600 text-white font-bold py-2.5 px-4 rounded-xl transition-all">
+                    Tutup Panduan
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- JAVASCRIPT GAME ENGINE -->
+    <script>
+        const questionsDatabase = [
+            // ==================== 1. مفعول مطلق (Maf'ul Mutlaq) ====================
+            { 
+                sentence: "فَرِحَ الطَّالِبُ <span class='text-amber-400 font-bold underline'>فَرَحًا</span> شَدِيدًا", 
+                word: "فَرَحًا", 
+                category: "مفعول مطلق", 
+                trans: "Pelajar itu telah gembira dengan kegembiraan yang amat sangat.",
+                tip: "Perkataan 'فَرَحًا' (Farahan) sangat seiras dan bunyinya sama dengan kata kerja permulaan 'فَرِحَ' (Fariha)!"
+            },
+            { 
+                sentence: "ضَرَبْتُ الْكُرَةَ <span class='text-amber-400 font-bold underline'>ضَرْبًا</span> قَوِيًّا", 
+                word: "ضَرْبًا", 
+                category: "مفعول مطلق", 
+                trans: "Saya memukul bola dengan pukulan yang kuat.",
+                tip: "Perkataan 'ضَرْبًا' (Dharban) seiras dengan kata kerja permulaan 'ضَرَبْتُ' (Dharabtu)!"
+            },
+            { 
+                sentence: "قَامَ الرَّجُلُ <span class='text-amber-400 font-bold underline'>قِيَامًا</span> طَوِيلًا", 
+                word: "قِيَامًا", 
+                category: "مفعول مطلق", 
+                trans: "Lelaki itu telah berdiri lama.",
+                tip: "Perkataan 'قِيَامًا' (Qiyaman) berasal dari kata kerja permulaan yang sama iaitu 'قَامَ' (Qama)!"
+            },
+            { 
+                sentence: "دَرَسْتُ النَّحْوَ <span class='text-amber-400 font-bold underline'>دِرَاسَةً</span> عَمِيقَةً", 
+                word: "دِرَاسَةً", 
+                category: "مفعول مطلق", 
+                trans: "Saya mempelajari nahu dengan pembelajaran yang mendalam.",
+                tip: "Perkataan 'دِرَاسَةً' (Dirasatan) berbunyi hampir serupa dengan kata kerja permulaan 'دَرَسْتُ' (Darastu)!"
+            },
+            { 
+                sentence: "سَجَدَ الْمُصَلِّي <span class='text-amber-400 font-bold underline'>سَجْدَتَيْنِ</span> لِلّٰهِ", 
+                word: "سَجْدَتَيْنِ", 
+                category: "مفعول مطلق", 
+                trans: "Orang yang solat itu sujud sebanyak dua kali sujud karena Allah.",
+                tip: "Menunjukkan bilangan kali perlakuan sujud dilakukan ('dua kali'). Ini adalah fungsi Maf'ul Mutlaq (bilangan)!"
+            },
+            { 
+                sentence: "جَرَى الطِّفْلُ <span class='text-amber-400 font-bold underline'>جَرْيَ</span> السَّبُعِ", 
+                word: "جَرْيَ", 
+                category: "مفعول مطلق", 
+                trans: "Kanak-kanak itu berlari seperti larian seekor singa.",
+                tip: "Menerangkan jenis/gaya larian. Perkataan 'جَرْيَ' berasal dari kata kerja 'جَرَى' di hadapan ayat!"
+            },
+
+            // ==================== 2. مفعول فيه (Maf'ul Fih) ====================
+            { 
+                sentence: "سَافَرْتُ إِلَى الْمَدِينَةِ <span class='text-amber-400 font-bold underline'>لَيْلًا</span>", 
+                word: "لَيْلًا", 
+                category: "مفعول فيه", 
+                trans: "Saya bermusafir ke bandar pada waktu malam.",
+                tip: "Perkataan 'لَيْلًا' (Laylan) bermaksud 'pada waktu malam', menunjukkan penanda waktu (Masa)!"
+            },
+            { 
+                sentence: "يَجْلِسُ الْقِطُّ <span class='text-amber-400 font-bold underline'>تَحْتَ</span> الطَّاوِلَةِ", 
+                word: "تَحْتَ", 
+                category: "مفعول فيه", 
+                trans: "Kucing itu sedang duduk di bawah meja.",
+                tip: "Perkataan 'تَحْتَ' (Tahta) bermaksud 'di bawah', menunjukkan penanda kedudukan (Tempat)!"
+            },
+            { 
+                sentence: "يَظْهَرُ الْقَمَرُ <span class='text-amber-400 font-bold underline'>مَسَاءً</span> فِي السَّمَاءِ", 
+                word: "مَسَاءً", 
+                category: "مفعول فيه", 
+                trans: "Bulan kelihatan di langit pada waktu petang.",
+                tip: "Perkataan 'مَسَاءً' (Masaan) bermaksud 'petang', menunjukkan penanda waktu (Masa)!"
+            },
+            { 
+                sentence: "وَقَفَ الْقَائِدُ <span class='text-amber-400 font-bold underline'>أَمَامَ</span> الْجُنُودِ فِي الْمَيْدَانِ", 
+                word: "أَمَامَ", 
+                category: "مفعول فيه", 
+                trans: "Ketua itu berdiri di hadapan para tentera di padang.",
+                tip: "'أَمَامَ' (Amama) bermaksud 'di hadapan'. Ini menunjukkan kedudukan posisi atau tempat (Zharf Makan)!"
+            },
+            { 
+                sentence: "صُمْتُ <span class='text-amber-400 font-bold underline'>يَوْمَ</span> الْخَمِيسِ نَفْلًا", 
+                word: "يَوْمَ", 
+                category: "مفعول فيه", 
+                trans: "Saya telah berpuasa sunat pada hari Khamis.",
+                tip: "'يَوْمَ' (Yauma) menerangkan bila waktu puasa itu berlaku (Zharf Zaman / Masa)!"
+            },
+
+            // ==================== 3. مفعول معه (Maf'ul Ma'ah) ====================
+            { 
+                sentence: "سِرْتُ <span class='text-amber-400 font-bold underline'>وَالْجَبَلَ</span> فِي الطَّرِيقِ", 
+                word: "وَالْجَبَلَ", 
+                category: "مفعول معه", 
+                trans: "Saya telah berjalan seiringan bersama gunung di jalanan.",
+                tip: "Ada huruf 'Waw' (و) sebelum perkataan 'الْجَبَلَ' yang membawa maksud 'bersama gunung'!"
+            },
+            { 
+                sentence: "مَشَى الطَّالِبُ <span class='text-amber-400 font-bold underline'>وَالنَّهْرَ</span>", 
+                word: "وَالنَّهْرَ", 
+                category: "مفعول معه", 
+                trans: "Pelajar itu telah berjalan menyusuri (bersama-sama) sungai.",
+                tip: "Ada huruf 'Waw' (و) sebelum 'النَّهْرَ' yang membawa maksud 'menyusuri / bersama sungai'!"
+            },
+            { 
+                sentence: "اسْتَيْقَظْتُ <span class='text-amber-400 font-bold underline'>وَأَذَانَ</span> الْفَجْرِ", 
+                word: "وَأَذَانَ", 
+                category: "مفعول معه", 
+                trans: "Saya tersedar bersamaan dilaungkannya azan subuh.",
+                tip: "Ada huruf 'Waw' (و) sebelum 'أَذَانَ' yang membawa maksud 'seiringan dengan azan'!"
+            },
+            { 
+                sentence: "سَافَرَ الْأَبُ الْمَشْغُولُ <span class='text-amber-400 font-bold underline'>وَطُلُوعَ</span> الشَّمْسِ", 
+                word: "وَطُلُوعَ", 
+                category: "مفعول معه", 
+                trans: "Bapa yang sibuk itu bermusafir seiring dengan terbitnya matahari.",
+                tip: "Cari huruf 'و' (Waw Ma'iyyah) sejurus sebelum perkataan 'طُلُوعَ' yang membawa erti 'bersama/serentak'!"
+            }
+        ];
+
+        let soundEnabled = false;
+        let polySynth, bubbleSynth, bellSynth, bassSynth, noiseSynth, engineSynth;
+
+        function initAudio() {
+            if (soundEnabled) return;
+            try {
+                Tone.start();
+                
+                polySynth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "sine" },
+                    envelope: { attack: 0.1, decay: 0.2, sustain: 0.5, release: 1.0 }
+                }).toDestination();
+                polySynth.volume.value = -12;
+                
+                bubbleSynth = new Tone.MonoSynth({
+                    oscillator: { type: "sine" },
+                    filter: { Q: 1.0, type: "lowpass", frequency: 1200 },
+                    envelope: { attack: 0.01, decay: 0.1, sustain: 0, release: 0.1 },
+                    filterEnvelope: { attack: 0.01, decay: 0.1, sustain: 0, release: 0.1, baseFrequency: 250, octaves: 2.0 }
+                }).toDestination();
+                bubbleSynth.volume.value = -14;
+
+                bellSynth = new Tone.FMSynth({
+                    harmonicity: 3,
+                    modulationIndex: 5,
+                    oscillator: { type: "sine" },
+                    envelope: { attack: 0.01, decay: 0.3, sustain: 0.2, release: 1.0 }
+                }).toDestination();
+                bellSynth.volume.value = -10;
+
+                bassSynth = new Tone.MonoSynth({
+                    oscillator: { type: "triangle" },
+                    filter: { Q: 1, type: "lowpass", frequency: 100 },
+                    envelope: { attack: 0.05, decay: 0.4, sustain: 0, release: 0.5 }
+                }).toDestination();
+                bassSynth.volume.value = -12;
+
+                noiseSynth = new Tone.NoiseSynth({
+                    noise: { type: "pink" },
+                    envelope: { attack: 0.01, decay: 0.08, sustain: 0 }
+                }).toDestination();
+                noiseSynth.volume.value = -18;
+
+                // Dedicated synthesized lawnmower engine (realistic "putt-putt-putt" engine rumble)
+                engineSynth = new Tone.MonoSynth({
+                    oscillator: { type: "sawtooth" },
+                    filter: { Q: 1.5, type: "lowpass", frequency: 130 },
+                    envelope: { attack: 0.02, decay: 0.08, sustain: 0.5, release: 0.05 }
+                }).toDestination();
+                engineSynth.volume.value = -12;
+                
+                soundEnabled = true;
+            } catch (e) {
+                console.log("Audio contexts could not start yet", e);
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                const now = Tone.now();
+                if (type === 'correct') {
+                    bellSynth.triggerAttackRelease("C5", "0.2", now);
+                    bellSynth.triggerAttackRelease("E5", "0.2", now + 0.06);
+                    bellSynth.triggerAttackRelease("G5", "0.2", now + 0.12);
+                    bellSynth.triggerAttackRelease("C6", "0.4", now + 0.18);
+                } else if (type === 'wrong') {
+                    polySynth.triggerAttackRelease(["A3", "C4"], "0.3s");
+                } else if (type === 'spawn') {
+                    bellSynth.triggerAttackRelease("G4", "0.1", now);
+                    bellSynth.triggerAttackRelease("C5", "0.15", now + 0.05);
+                } else if (type === 'shoot') {
+                    bubbleSynth.triggerAttackRelease("D4", "0.08");
+                } else if (type === 'ice_shoot') {
+                    bellSynth.triggerAttackRelease("E5", "0.05");
+                } else if (type === 'hit') {
+                    noiseSynth.triggerAttack();
+                } else if (type === 'explosion') {
+                    bassSynth.triggerAttackRelease("E2", "0.4");
+                    noiseSynth.triggerAttack();
+                } else if (type === 'potato_explode') {
+                    bellSynth.triggerAttackRelease("G5", "0.06", now);
+                    bassSynth.triggerAttackRelease("G2", "0.3", now + 0.02);
+                    noiseSynth.triggerAttack();
+                } else if (type === 'victory') {
+                    polySynth.triggerAttackRelease(["C4", "E4", "G4"], "0.3", now);
+                    polySynth.triggerAttackRelease(["F4", "A4", "C5"], "0.3", now + 0.3);
+                    polySynth.triggerAttackRelease(["G4", "B4", "D5"], "0.3", now + 0.6);
+                    polySynth.triggerAttackRelease(["C5", "E5", "G5", "C6"], "0.8", now + 0.9);
+                } else if (type === 'chariot') {
+                    // Realistic sputtering sputtering lawnmower engine cycle
+                    const notes = ["F#2", "G2", "F2", "G#2"];
+                    const randNote = notes[Math.floor(Math.random() * notes.length)];
+                    engineSynth.triggerAttackRelease(randNote, "0.08");
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+
+        const ROWS = 5;
+        const COLS = 10; 
+        
+        const GAME_WIDTH = 900;
+        const GAME_HEIGHT = 540; 
+
+        // Shifting coordinates downward to make room for bottom elements
+        const BOARD_TOP = 95;
+        const BOARD_BOTTOM_MARGIN = 40;
+
+        // Core Game variables (LIVES removed globally)
+        let suns = 200; 
+        let score = 0;
+        let combo = 0;
+        let maxCombo = 0;
+        let selectedSeed = null;
+        let currentQuestion = null;
+        let correctAnswersCount = 0;
+        let totalAnswersCount = 0;
+        let gameOver = false;
+        let gameStarted = false;
+        let levelWon = false;
+        
+        let defenders = [];
+        let zombies = [];
+        let projectiles = [];
+        let sunsList = [];
+        let particles = [];
+        let chariots = [];
+
+        let selectedDifficulty = 'medium';
+        const difficultyConfig = {
+            easy: { suns: 300, spawnInterval: 7500, speedMult: 0.75, badgeClass: "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30", label: "MUDAH" },
+            medium: { suns: 200, spawnInterval: 6000, speedMult: 1.0, badgeClass: "bg-amber-500/15 text-amber-400 border border-amber-500/30", label: "SEDERHANA" },
+            hard: { suns: 100, spawnInterval: 4500, speedMult: 1.35, badgeClass: "bg-red-500/15 text-red-400 border border-red-500/30", label: "SUKAR" }
+        };
+
+        // Standard rounded rectangle path helper function for safety
+        function drawRoundedRect(c2d, x, y, width, height, radius) {
+            c2d.beginPath();
+            c2d.moveTo(x + radius, y);
+            c2d.lineTo(x + width - radius, y);
+            c2d.quadraticCurveTo(x + width, y, x + width, y + radius);
+            c2d.lineTo(x + width, y + height - radius);
+            c2d.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+            c2d.lineTo(x + radius, y + height);
+            c2d.quadraticCurveTo(x, y + height, x, y + height - radius);
+            c2d.lineTo(x, y + radius);
+            c2d.quadraticCurveTo(x, y, x + radius, y);
+            c2d.closePath();
+        }
+
+        function selectDifficulty(diff) {
+            selectedDifficulty = diff;
+            
+            const btnEasy = document.getElementById("diff-easy");
+            const btnMed = document.getElementById("diff-medium");
+            const btnHard = document.getElementById("diff-hard");
+            
+            // Restore default Tailwind classes for non-selected buttons
+            btnEasy.className = "py-3 px-2 rounded-xl border-2 border-emerald-500 bg-emerald-950/20 text-emerald-400 font-black text-xs md:text-sm hover:bg-emerald-900/30 transition-all active:scale-95";
+            btnMed.className = "py-3 px-2 rounded-xl border-2 border-amber-500 bg-amber-950/20 text-amber-400 font-black text-xs md:text-sm hover:bg-amber-900/30 transition-all active:scale-95";
+            btnHard.className = "py-3 px-2 rounded-xl border-2 border-red-500 bg-red-950/20 text-red-400 font-black text-xs md:text-sm hover:bg-red-900/30 transition-all active:scale-95";
+            
+            // Apply gold highlighted styled button state to selected item
+            if (diff === 'easy') {
+                btnEasy.className = "py-3 px-2 rounded-xl border-2 border-emerald-500 bg-emerald-500 text-slate-950 font-black text-xs md:text-sm transition-all active:scale-95 shadow-lg shadow-emerald-500/30";
+            } else if (diff === 'medium') {
+                btnMed.className = "py-3 px-2 rounded-xl border-2 border-amber-500 bg-amber-500 text-slate-950 font-black text-xs md:text-sm transition-all active:scale-95 shadow-lg shadow-amber-500/30";
+            } else if (diff === 'hard') {
+                btnHard.className = "py-3 px-2 rounded-xl border-2 border-red-500 bg-red-500 text-slate-950 font-black text-xs md:text-sm transition-all active:scale-95 shadow-lg shadow-red-500/30";
+            }
+            
+            playSound('correct');
+        }
+
+        // Wave management variables
+        let waveIndex = 1;
+        const totalWaves = 3; 
+        let waveCountdown = 60; 
+        let waveState = "Persediaan"; 
+        let lastZombieSpawn = 0;
+        let spawnInterval = 6000; 
+
+        // Traditional Classic 2.5D Orthographic Grid projection
+        function getClassicCoords(flatCol, flatRow) {
+            const tileWidth = GAME_WIDTH / COLS;
+            const tileHeight = (GAME_HEIGHT - BOARD_TOP - BOARD_BOTTOM_MARGIN) / ROWS;
+            
+            const canvasX = (flatCol * tileWidth) + (tileWidth / 2);
+            const canvasY = BOARD_TOP + (flatRow * tileHeight) + (tileHeight / 2);
+            
+            return {
+                x: canvasX,
+                y: canvasY,
+                scale: 1.0 
+            };
+        }
+
+        function drawClassicPvZBackground() {
+            const tileWidth = GAME_WIDTH / COLS;
+            const tileHeight = (GAME_HEIGHT - BOARD_TOP - BOARD_BOTTOM_MARGIN) / ROWS;
+
+            // 1. Dark green bushes/hedges at the top edge of the board with deep shading
+            ctx.fillStyle = "#14532d";
+            ctx.fillRect(0, 0, canvas.width, BOARD_TOP);
+            
+            // Draw background wooden picket fence (top right)
+            ctx.fillStyle = "#e2e8f0"; // Bright white/grey fence
+            ctx.strokeStyle = "#94a3b8";
+            ctx.lineWidth = 1.5;
+            for (let xPos = 400; xPos < canvas.width; xPos += 30) {
+                ctx.beginPath();
+                ctx.rect(xPos, 15, 12, BOARD_TOP - 25);
+                ctx.fill();
+                ctx.stroke();
+                
+                // Triangular pointy fence top
+                ctx.beginPath();
+                ctx.moveTo(xPos, 15);
+                ctx.lineTo(xPos + 6, 3);
+                ctx.lineTo(xPos + 12, 15);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            }
+            // Horizontal wooden bars connecting fence panels
+            ctx.fillStyle = "#cbd5e1";
+            ctx.fillRect(400, 30, canvas.width - 400, 8);
+            ctx.fillRect(400, 55, canvas.width - 400, 8);
+
+            // Shrubbery overlays for lush cartoon look
+            ctx.fillStyle = "#166534";
+            for (let i = 0; i < 400; i += 50) {
+                ctx.beginPath();
+                ctx.arc(i, 65, 30, 0, Math.PI * 2);
+                ctx.arc(i + 25, 55, 35, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Flower details along the bushes
+            ctx.fillStyle = "#facc15";
+            for (let i = 20; i < 380; i += 60) {
+                ctx.beginPath();
+                ctx.arc(i, 40, 6, 0, Math.PI*2);
+                ctx.arc(i + 8, 45, 6, 0, Math.PI*2);
+                ctx.arc(i - 8, 45, 6, 0, Math.PI*2);
+                ctx.fill();
+                ctx.fillStyle = "#ef4444";
+                ctx.beginPath();
+                ctx.arc(i, 45, 4, 0, Math.PI*2);
+                ctx.fill();
+                ctx.fillStyle = "#facc15";
+            }
+
+            // 2. Left side stone walk / paved curb (Column 0 is the sidewalk)
+            ctx.fillStyle = "#a8a29e"; // Stone gray
+            ctx.fillRect(0, BOARD_TOP, tileWidth, GAME_HEIGHT - BOARD_TOP - BOARD_BOTTOM_MARGIN);
+            
+            ctx.strokeStyle = "#78716c";
+            ctx.lineWidth = 3;
+            // Vertical split line
+            ctx.beginPath();
+            ctx.moveTo(tileWidth, BOARD_TOP);
+            ctx.lineTo(tileWidth, GAME_HEIGHT - BOARD_BOTTOM_MARGIN);
+            ctx.stroke();
+
+            // Horizontal curb cracks
+            for (let r = 0; r <= ROWS; r++) {
+                ctx.beginPath();
+                ctx.moveTo(0, BOARD_TOP + (r * tileHeight));
+                ctx.lineTo(tileWidth, BOARD_TOP + (r * tileHeight));
+                ctx.stroke();
+            }
+
+            // 3. Grid checkerboard green grass (Col 1 to Col 9) with high-quality sprigs
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 1; c < COLS; c++) {
+                    const isLightGreen = (r + c) % 2 === 0;
+                    ctx.fillStyle = isLightGreen ? "#4ade80" : "#22c55e"; 
+                    ctx.fillRect(c * tileWidth, BOARD_TOP + (r * tileHeight), tileWidth, tileHeight);
+
+                    // Add cartoon grass blade textures for premium PvZ feel
+                    ctx.strokeStyle = isLightGreen ? "#22c55e" : "#16a34a";
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    const gx = c * tileWidth + tileWidth / 2 + (r * 11 % 15) - 7;
+                    const gy = BOARD_TOP + r * tileHeight + tileHeight / 2 + (c * 7 % 15) - 7;
+                    ctx.moveTo(gx, gy);
+                    ctx.lineTo(gx - 3, gy - 8);
+                    ctx.moveTo(gx, gy);
+                    ctx.lineTo(gx + 3, gy - 7);
+                    ctx.stroke();
+                }
+            }
+
+            // 4. Wooden fence tips showing at the bottom edge (Garden borders)
+            ctx.fillStyle = "#b45309"; 
+            ctx.fillRect(0, GAME_HEIGHT - BOARD_BOTTOM_MARGIN, canvas.width, 10);
+            ctx.fillStyle = "#78350f";
+            for (let i = 0; i < canvas.width; i += 24) {
+                ctx.beginPath();
+                ctx.moveTo(i, GAME_HEIGHT - BOARD_BOTTOM_MARGIN);
+                ctx.lineTo(i + 12, GAME_HEIGHT - BOARD_BOTTOM_MARGIN - 15);
+                ctx.lineTo(i + 24, GAME_HEIGHT - BOARD_BOTTOM_MARGIN);
+                ctx.closePath();
+                ctx.fill();
+            }
+        }
+
+        const geminiModel = "gemini-3-flash-preview";
+        const apiKey = ""; 
+
+        async function fetchWithRetry(url, options, retries = 3, delay = 1000) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.ok) return response;
+                    if (response.status === 429) {
+                        await new Promise(res => setTimeout(res, delay));
+                        delay *= 2;
+                        continue;
+                    }
+                    throw new Error(`HTTP Error Status: ${response.status}`);
+                } catch (err) {
+                    if (i === retries - 1) throw err;
+                    await new Promise(res => setTimeout(res, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        async function askAIUstaz() {
+            initAudio();
+            if (!currentQuestion) return;
+
+            const btn = document.getElementById("btn-ask-ustaz");
+            const originalText = btn.innerHTML;
+            btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Berfikir...`;
+            btn.disabled = true;
+
+            const systemPrompt = `Anda adalah seorang "Ustaz AI" bagi subjek Tatabahasa Arab (Nahu) yang tersangat ramah, penyayang, lucu, dan suka menerangkan soalan kepada pemula / kanak-kanak sekolah rendah dalam Bahasa Melayu. Ringkaskan penjelasan anda dalam 2 atau 3 ayat sahaja.`;
+            const cleanSentence = currentQuestion.sentence.replace(/<\/?[^>]+(>|$)/g, "");
+            const userQuery = `Terangkan kenapa perkataan "${currentQuestion.word}" dalam ayat Arab ini: "${cleanSentence}" diklasifikasikan sebagai "${currentQuestion.category}". Maksud ayat: "${currentQuestion.trans}". Bagikan satu petua mudah ingat!`;
+
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+
+            try {
+                const response = await fetchWithRetry(apiUrl, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+                const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (text) {
+                    document.getElementById("beginner-tip-text").innerHTML = `
+                        <strong class="text-purple-400 block mb-1">💡 Penjelasan Ustaz AI:</strong>
+                        ${text}
+                    `;
+                    addCombatLog("Ustaz AI memberi bimbingan ilmu nahu!", "text-purple-300 font-bold");
+                } else {
+                    document.getElementById("beginner-tip-text").innerText = "Ustaz AI agak tersasul sebentar. Sila cuba lagi!";
+                }
+            } catch (err) {
+                console.error(err);
+                document.getElementById("beginner-tip-text").innerText = "Sambungan ke Menara AI terhad. Rujuk panduan buku nahu!";
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        async function requestNewAIQuestion() {
+            initAudio();
+            const btn = document.getElementById("btn-generate-ai");
+            const loader = document.getElementById("ai-question-loader");
+            
+            btn.disabled = true;
+            loader.classList.remove("hidden");
+            loader.classList.add("flex");
+
+            const systemPrompt = `Anda adalah pakar Tatabahasa Arab (Nahu). Sila bina satu soalan nahu jenis 'مفعول مطلق' (Maf'ul Mutlaq), 'مفعول فيه' (Maf'ul Fih), atau 'مفعول معه' (Maf'ul Ma'ah) yang sangat kreatif dan mesra pemula. Sasaran soalan adalah untuk mengklasifikasikan perkataan yang ditandakan khas dalam tag <u> atau berwarna kuning. Anda wajib mengembalikan format JSON yang sah sahaja mengikut struktur skema yang diminta.`;
+            const userQuery = `Bina satu soalan baru tatabahasa Arab tentang salah satu Maf'ul (mengenai masa, arah, penegasan, atau penyertaan bersama). Pastikan ayat Arab mempunyai reka bentuk span penyorot berwarna kuning.`;
+
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            sentence: { type: "STRING", description: "The full Arabic sentence. Enclose the target word within '<span class=\"text-amber-400 font-bold underline\">' and '</span>' tags so it lights up yellow in the game UI." },
+                            word: { type: "STRING", description: "The single target Arabic word being asked about." },
+                            category: { type: "STRING", description: "Must be exactly one of: 'مفعول مطلق' or 'مفعول فيه' or 'مفعول معه'" },
+                            trans: { type: "STRING", description: "Simplified Malay translation of the Arabic sentence." },
+                            tip: { type: "STRING", description: "A simple, fun, beginner-friendly clue in Malay highlighting why this answer makes sense." }
+                        },
+                        required: ["sentence", "word", "category", "trans", "tip"]
+                    }
+                }
+            };
+
+            try {
+                const response = await fetchWithRetry(apiUrl, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+                const jsonText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                
+                if (jsonText) {
+                    const customQuestion = JSON.parse(jsonText);
+                    currentQuestion = customQuestion;
+                    
+                    document.getElementById("arabic-sentence-display").innerHTML = customQuestion.sentence;
+                    document.getElementById("question-translation").innerText = `Maksud: "${customQuestion.trans}"`;
+                    document.getElementById("beginner-tip-text").innerText = customQuestion.tip;
+                    document.getElementById("question-topic").innerText = "SOALAN AI";
+                    
+                    addCombatLog("✨ Gemini AI berjaya menjana soalan nahu tersuai baru!", "text-purple-400 font-bold");
+                }
+            } catch (err) {
+                console.error(err);
+                addCombatLog("Menggunakan soalan pangkalan data tempatan.", "text-slate-400");
+                renderNextQuestion(); 
+            } finally {
+                loader.classList.remove("flex");
+                loader.classList.add("hidden");
+                btn.disabled = false;
+            }
+        }
+
+        async function castAISpell() {
+            initAudio();
+            const inputEl = document.getElementById("ai-spell-input");
+            const spellText = inputEl.value.trim();
+            if (!spellText) return;
+
+            const btn = document.getElementById("btn-cast-spell");
+            const responseBox = document.getElementById("ai-spell-response");
+            
+            btn.disabled = true;
+            responseBox.classList.remove("hidden");
+            responseBox.innerText = "Mantra sedang dirumus...";
+
+            const systemPrompt = `Anda adalah "Khadam Sihir Nahu Agung". Pemain akan menulis satu nama mantera atau hasrat sihir nahu bebas dalam Bahasa Melayu. Anda mesti menganalisis teks tersebut dan memetakan kepada salah satu daripada tiga kuasa sihir berikut:
+            1. 'slow_zombies' (jika mantera berunsur ais, sejuk, memperlahankan, mengikat, atau menenangkan zombi).
+            2. 'solar_burst' (jika mantera berunsur cahaya, matahari, rezeki, kekayaan, atau meminta tenaga Kalam).
+            3. 'insta_kill_row' (jika mantera berunsur letupan kuat, api membara, guruh, kilat petir, atau pemusnahan total).
+
+            Anda wajib mengembalikan jawapan dalam format JSON sahaja. Berikan ulasan dramatik ahli sihir nahu dalam Bahasa Melayu yang pendek dan menarik.`;
+
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: `Nama mantra saya: "${spellText}"` }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            effect: { type: "STRING", description: "Must be exactly: 'slow_zombies', 'solar_burst', or 'insta_kill_row'" },
+                            commentary: { type: "STRING", description: "Dramatic spellcaster comment in Malay (max 15 words)." }
+                        },
+                        required: ["effect", "commentary"]
+                    }
+                }
+            };
+
+            try {
+                const response = await fetchWithRetry(apiUrl, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+                const jsonText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (jsonText) {
+                    const spellResult = JSON.parse(jsonText);
+                    responseBox.innerHTML = `
+                        <strong class="text-purple-400">🔮 Khadam Sihir:</strong> "${spellResult.commentary}"
+                    `;
+                    
+                    executeGameplaySpell(spellResult.effect);
+                    inputEl.value = "";
+                }
+            } catch (err) {
+                console.error(err);
+                responseBox.innerText = "Sihir tradisional diaktifkan disebabkan sekatan pelayan AI.";
+                executeGameplaySpell('solar_burst');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function executeGameplaySpell(effect) {
+            if (effect === 'slow_zombies') {
+                playSound('hit');
+                zombies.forEach(z => {
+                    z.speed *= 0.4; 
+                    z.color = "#a5f3fc"; 
+                    z.slowTimer = 10000; 
+                });
+                addCombatLog("❄️ SIHIR AI: Zombi dibekukan dan diperlahankan!", "text-cyan-300 font-bold");
+                createParticles(GAME_WIDTH / 2, GAME_HEIGHT / 2, '#22d3ee', 40);
+            } else if (effect === 'solar_burst') {
+                playSound('correct');
+                suns += 150; 
+                updateSunsHUD();
+                addCombatLog("✨ SIHIR AI: Keberkatan nahu melimpahkan +150 Tenaga Kalam!", "text-amber-400 font-bold");
+                createParticles(GAME_WIDTH / 2, GAME_HEIGHT / 2, '#f59e0b', 40);
+            } else if (effect === 'insta_kill_row') {
+                playSound('explosion');
+                if (zombies.length > 0) {
+                    zombies.forEach(z => {
+                        z.health -= 150; 
+                    });
+                    addCombatLog("🔥 SIHIR AI: Guruh meteor memusnahkan barisan zombi!", "text-red-400 font-bold");
+                    document.getElementById("game-wrapper").classList.add("screen-shake");
+                    setTimeout(() => {
+                        document.getElementById("game-wrapper").classList.remove("screen-shake");
+                    }, 300);
+                } else {
+                    addCombatLog("🔥 Sihir api meletup tetapi tiada zombi dikesan!", "text-slate-400");
+                }
+                createParticles(GAME_WIDTH / 2, GAME_HEIGHT / 2, '#ef4444', 40);
+            }
+        }
+
+        function resizeCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width * window.devicePixelRatio;
+            canvas.height = rect.height * window.devicePixelRatio;
+            ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+            drawGame();
+        }
+
+        function initChariots() {
+            chariots = [];
+            for (let r = 0; r < ROWS; r++) {
+                const coords = getClassicCoords(0, r);
+                chariots.push({
+                    row: r,
+                    col: 0, 
+                    x: coords.x, 
+                    active: false,
+                    used: false,
+                    speed: 12
+                });
+            }
+        }
+
+        const seedCosts = {
+            scholar: 50, 
+            canon: 100,
+            snow_canon: 125,
+            double_canon: 140,
+            walnut: 50,
+            potato_mine: 25,
+            cherry_bomb: 150
+        };
+
+        class Defender {
+            constructor(row, col, type) {
+                this.row = row;
+                this.col = col;
+                this.type = type;
+                
+                const coords = getClassicCoords(col, row);
+                this.x = coords.x;
+                this.y = coords.y;
+
+                this.lastAction = Date.now();
+                this.bobTimer = Math.random() * 100;
+                this.shootFlash = 0; 
+                this.explodeCountdown = -1; 
+                this.armed = false;
+                this.plantedTime = Date.now();
+                this.armDelay = 8000; 
+                
+                if (type === 'scholar') {
+                    this.health = 250;
+                    this.maxHealth = 250;
+                    this.actionInterval = 9000; 
+                    this.name = "Sunflower";
+                } else if (type === 'canon') {
+                    this.health = 300;
+                    this.maxHealth = 300;
+                    this.actionInterval = 2200; 
+                    this.name = "Peashooter";
+                } else if (type === 'snow_canon') {
+                    this.health = 300;
+                    this.maxHealth = 300;
+                    this.actionInterval = 2500;
+                    this.name = "Snow Pea";
+                } else if (type === 'double_canon') {
+                    this.health = 350;
+                    this.maxHealth = 350;
+                    this.actionInterval = 2200; 
+                    this.name = "Repeater";
+                } else if (type === 'walnut') {
+                    this.health = 4000; 
+                    this.maxHealth = 4000;
+                    this.actionInterval = Infinity;
+                    this.name = "Wall-nut";
+                } else if (type === 'potato_mine') {
+                    this.health = 100; 
+                    this.maxHealth = 100;
+                    this.actionInterval = Infinity;
+                    this.name = "Potato Mine";
+                } else if (type === 'cherry_bomb') {
+                    this.health = 350;
+                    this.maxHealth = 350;
+                    this.actionInterval = 1000; 
+                    this.explodeCountdown = 1000;
+                    this.name = "Cherry Bomb";
+                }
+            }
+
+            update() {
+                const now = Date.now();
+                this.bobTimer += 0.06;
+                if (this.shootFlash > 0) this.shootFlash -= 0.1; 
+
+                if (this.type === 'cherry_bomb' && this.explodeCountdown > 0) {
+                    this.explodeCountdown -= 16.67; 
+                    if (this.explodeCountdown <= 0) {
+                        this.triggerExplosion();
+                    }
+                } else if (this.type === 'potato_mine' && !this.armed) {
+                    if (now - this.plantedTime >= this.armDelay) {
+                        this.armed = true;
+                        this.health = 500; 
+                        this.maxHealth = 500; 
+                        playSound('spawn'); 
+                        createParticles(this.x, this.y, '#f59e0b', 12);
+                        addCombatLog("🥔 Potato Mine sedia meletup! [Armed]", "text-yellow-400 font-bold animate-pulse");
+                    }
+                } else if (now - this.lastAction >= this.actionInterval) {
+                    this.lastAction = now;
+                    this.triggerAction();
+                }
+            }
+
+            triggerAction() {
+                if (this.type === 'scholar') {
+                    const offset = (Math.random() - 0.5) * 35;
+                    sunsList.push({
+                        x: this.x + offset,
+                        y: this.y + offset,
+                        amount: 15, 
+                        created: Date.now(),
+                        lifeTime: 8000,
+                        floatY: 0,
+                        state: 'float'
+                    });
+                    createParticles(this.x, this.y, '#fbbf24', 5);
+                } else if (this.type === 'canon') {
+                    if (zombies.some(z => z.row === this.row && z.x > this.x)) {
+                        this.shootFlash = 1.0;
+                        projectiles.push({
+                            x: this.x + 25,
+                            y: this.y - 12,
+                            row: this.row,
+                            speed: 8,
+                            damage: 25,
+                            type: 'pea'
+                        });
+                        playSound('shoot');
+                    }
+                } else if (this.type === 'snow_canon') {
+                    if (zombies.some(z => z.row === this.row && z.x > this.x)) {
+                        this.shootFlash = 1.0;
+                        projectiles.push({
+                            x: this.x + 25,
+                            y: this.y - 12,
+                            row: this.row,
+                            speed: 8,
+                            damage: 25,
+                            type: 'snow_pea'
+                        });
+                        playSound('ice_shoot');
+                    }
+                } else if (this.type === 'double_canon') {
+                    if (zombies.some(z => z.row === this.row && z.x > this.x)) {
+                        this.shootFlash = 1.0;
+                        projectiles.push({
+                            x: this.x + 25,
+                            y: this.y - 12,
+                            row: this.row,
+                            speed: 8,
+                            damage: 25,
+                            type: 'pea'
+                        });
+                        setTimeout(() => {
+                            if (defenders.includes(this)) {
+                                projectiles.push({
+                                    x: this.x + 25,
+                                    y: this.y - 12,
+                                    row: this.row,
+                                    speed: 8,
+                                    damage: 25,
+                                    type: 'pea'
+                                });
+                                playSound('shoot');
+                            }
+                        }, 200);
+                        playSound('shoot');
+                    }
+                }
+            }
+
+            triggerExplosion() {
+                playSound('explosion');
+                createParticles(this.x, this.y, '#f87171', 40);
+                createParticles(this.x, this.y, '#f59e0b', 30);
+                
+                const REDUCED_DAMAGE = 350; 
+                zombies.forEach(z => {
+                    const rowDiff = Math.abs(z.row - this.row);
+                    const dist = Math.abs(z.x - this.x);
+                    if (rowDiff <= 1 && dist < (GAME_WIDTH / COLS) * 2) {
+                        z.health -= REDUCED_DAMAGE; 
+                    }
+                });
+
+                document.getElementById("game-wrapper").classList.add("screen-shake");
+                setTimeout(() => {
+                    document.getElementById("game-wrapper").classList.remove("screen-shake");
+                }, 300);
+
+                addCombatLog("💥 Cherry Bomb meletup memusnahkan segerombolan zombi!", "text-red-400 font-bold");
+                defenders = defenders.filter(d => d !== this);
+            }
+
+            draw() {
+                const bob = Math.sin(this.bobTimer) * 3;
+
+                ctx.save();
+                ctx.translate(this.x, this.y + bob);
+
+                const shadowGrad = ctx.createRadialGradient(0, 16, 1, 0, 16, 24);
+                shadowGrad.addColorStop(0, "rgba(0,0,0,0.5)");
+                shadowGrad.addColorStop(1, "rgba(0,0,0,0)");
+                ctx.fillStyle = shadowGrad;
+                ctx.beginPath();
+                ctx.arc(0, 16, 24, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = "#172554";
+                ctx.lineWidth = 3.5;
+
+                if (this.type === 'scholar') {
+                    ctx.fillStyle = "#facc15"; 
+                    for (let j = 0; j < 12; j++) {
+                        const angle = (j * Math.PI) / 6;
+                        ctx.save();
+                        ctx.rotate(angle);
+                        ctx.beginPath();
+                        ctx.ellipse(0, -14, 6.5, 12, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+
+                    ctx.fillStyle = "#15803d";
+                    ctx.beginPath();
+                    ctx.ellipse(-14, 12, 10, 4, -0.4, 0, Math.PI * 2);
+                    ctx.ellipse(14, 12, 10, 4, 0.4, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    const faceGrad = ctx.createRadialGradient(-3, -3, 2, 0, 0, 13);
+                    faceGrad.addColorStop(0, "#ca8a04");
+                    faceGrad.addColorStop(1, "#713f12");
+                    ctx.fillStyle = faceGrad;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 13, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    
+                    ctx.fillStyle = "#ffffff";
+                    ctx.beginPath();
+                    ctx.ellipse(-4.5, -2, 2.5, 3.5, 0, 0, Math.PI * 2);
+                    ctx.ellipse(4.5, -2, 2.5, 3.5, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = "#000000";
+                    ctx.beginPath();
+                    ctx.arc(-4.5, -2, 1.5, 0, Math.PI * 2);
+                    ctx.arc(4.5, -2, 1.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    ctx.strokeStyle = "#451a03";
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.arc(0, 3, 5, 0, Math.PI);
+                    ctx.stroke();
+
+                } else if (this.type === 'canon') {
+                    ctx.fillStyle = "#15803d"; 
+                    ctx.beginPath();
+                    ctx.ellipse(-12, 14, 11, 5, 0, 0, Math.PI * 2);
+                    ctx.ellipse(12, 14, 11, 5, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.strokeStyle = "#16a34a";
+                    ctx.lineWidth = 6;
+                    ctx.beginPath();
+                    ctx.moveTo(0, 14);
+                    ctx.quadraticCurveTo(-5, 0, 0, -12);
+                    ctx.stroke();
+
+                    const headGrad = ctx.createRadialGradient(-5, -16, 2, 0, -12, 16);
+                    headGrad.addColorStop(0, "#86efac");
+                    headGrad.addColorStop(0.5, "#22c55e");
+                    headGrad.addColorStop(1, "#166534");
+                    ctx.fillStyle = headGrad;
+                    ctx.strokeStyle = "#14532d";
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(0, -12, 16, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = "#15803d";
+                    ctx.beginPath();
+                    ctx.ellipse(-15, -10, 8, 4, -0.6, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = "#ffffff";
+                    ctx.beginPath();
+                    ctx.ellipse(4, -15, 5, 7, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = "#000000";
+                    ctx.beginPath();
+                    ctx.arc(5.5, -15, 3, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    const pulse = 1.0 + (this.shootFlash * 0.35);
+                    ctx.fillStyle = "#22c55e";
+                    ctx.strokeStyle = "#14532d";
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.ellipse(15, -12, 9 * pulse, 7 * pulse, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                } else if (this.type === 'snow_canon') {
+                    ctx.fillStyle = "#1e40af";
+                    ctx.beginPath();
+                    ctx.ellipse(-12, 14, 11, 5, 0, 0, Math.PI * 2);
+                    ctx.ellipse(12, 14, 11, 5, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.strokeStyle = "#2563eb";
+                    ctx.lineWidth = 6;
+                    ctx.beginPath();
+                    ctx.moveTo(0, 14);
+                    ctx.quadraticCurveTo(-5, 0, 0, -12);
+                    ctx.stroke();
+
+                    ctx.fillStyle = "#93c5fd"; 
+                    ctx.strokeStyle = "#1e3a8a";
+                    ctx.lineWidth = 2;
+                    for (let j = 0; j < 6; j++) {
+                        const spikeAngle = Math.PI + (j - 2.5) * 0.35; 
+                        ctx.save();
+                        ctx.rotate(spikeAngle);
+                        ctx.beginPath();
+                        ctx.moveTo(0, -12);
+                        ctx.lineTo(-24, -15);
+                        ctx.lineTo(-20, -9);
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+
+                    const headGrad = ctx.createRadialGradient(-5, -16, 2, 0, -12, 16);
+                    headGrad.addColorStop(0, "#e0f2fe");
+                    headGrad.addColorStop(0.5, "#60a5fa");
+                    headGrad.addColorStop(1, "#1d4ed8");
+                    ctx.fillStyle = headGrad;
+                    ctx.strokeStyle = "#1e3a8a";
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(0, -12, 16, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = "#ffffff";
+                    ctx.beginPath();
+                    ctx.ellipse(4, -15, 5, 7, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = "#1e3b8a";
+                    ctx.beginPath();
+                    ctx.arc(5.5, -15, 3, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    const pulse = 1.0 + (this.shootFlash * 0.35);
+                    ctx.fillStyle = "#60a5fa";
+                    ctx.strokeStyle = "#1d4ed8";
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.ellipse(15, -12, 9 * pulse, 7 * pulse, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                } else if (this.type === 'double_canon') {
+                    ctx.fillStyle = "#14532d";
+                    ctx.beginPath();
+                    ctx.ellipse(-13, 14, 11, 5.5, 0, 0, Math.PI * 2);
+                    ctx.ellipse(13, 14, 11, 5.5, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.strokeStyle = "#15803d";
+                    ctx.lineWidth = 6;
+                    ctx.beginPath();
+                    ctx.moveTo(0, 14);
+                    ctx.quadraticCurveTo(-5, 0, 0, -12);
+                    ctx.stroke();
+
+                    const headGrad = ctx.createRadialGradient(-5, -16, 2, 0, -12, 16);
+                    headGrad.addColorStop(0, "#4ade80");
+                    headGrad.addColorStop(0.5, "#15803d");
+                    headGrad.addColorStop(1, "#14532d");
+                    ctx.fillStyle = headGrad;
+                    ctx.strokeStyle = "#14532d";
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(0, -12, 16, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = "#14532d";
+                    ctx.beginPath();
+                    ctx.ellipse(-16, -16, 12, 6, -Math.PI / 4, 0, Math.PI * 2);
+                    ctx.ellipse(-18, -7, 10, 5, -Math.PI / 6, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = "#ffffff";
+                    ctx.beginPath();
+                    ctx.ellipse(4, -15, 5, 7, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = "#000000";
+                    ctx.beginPath();
+                    ctx.arc(5.5, -15, 3, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    const pulse = 1.0 + (this.shootFlash * 0.35);
+                    ctx.fillStyle = "#15803d";
+                    ctx.strokeStyle = "#14532d";
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.ellipse(16, -12, 10 * pulse, 8 * pulse, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                } else if (this.type === 'walnut') {
+                    const hpRatio = this.health / this.maxHealth;
+                    const nutGrad = ctx.createRadialGradient(-3, -5, 4, 0, 0, 22);
+                    nutGrad.addColorStop(0, "#fef08a");
+                    nutGrad.addColorStop(0.4, "#d97706");
+                    nutGrad.addColorStop(1, "#7c2d12");
+                    ctx.fillStyle = nutGrad;
+                    ctx.strokeStyle = "#451a03";
+                    ctx.lineWidth = 3.5;
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, 21, 27, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = "#ffffff";
+                    ctx.beginPath();
+                    ctx.arc(-5, -5, 6, 0, Math.PI * 2);
+                    ctx.arc(5, -5, 6, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = "#000000";
+                    ctx.beginPath();
+                    ctx.arc(-4, -5, 2.8, 0, Math.PI * 2);
+                    ctx.arc(6, -5, 2.8, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = "#b45309";
+                    ctx.beginPath();
+                    ctx.ellipse(-5, -9, 6.5, 3.5, 0, 0, Math.PI, true);
+                    ctx.ellipse(5, -9, 6.5, 3.5, 0, 0, Math.PI, true);
+                    ctx.fill();
+
+                    ctx.strokeStyle = "#451a03";
+                    ctx.lineWidth = 2.5;
+                    if (hpRatio <= 0.66) {
+                        ctx.beginPath();
+                        ctx.moveTo(-15, -15);
+                        ctx.lineTo(-5, -10);
+                        ctx.lineTo(-8, -1);
+                        ctx.stroke();
+                    }
+                    if (hpRatio <= 0.33) {
+                        ctx.beginPath();
+                        ctx.moveTo(15, 6);
+                        ctx.lineTo(5, 4);
+                        ctx.lineTo(8, -5);
+                        ctx.stroke();
+                    }
+
+                    if (hpRatio > 0.66) {
+                        ctx.strokeStyle = "#7c2d12";
+                        ctx.lineWidth = 3;
+                        ctx.beginPath();
+                        ctx.arc(0, 5, 4.5, 0, Math.PI);
+                        ctx.stroke();
+                    } else if (hpRatio > 0.33) {
+                        ctx.fillStyle = "#451a03";
+                        ctx.beginPath();
+                        ctx.arc(0, 7, 3.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else {
+                        ctx.strokeStyle = "#451a03";
+                        ctx.lineWidth = 3;
+                        ctx.beginPath();
+                        ctx.arc(0, 11, 4.5, Math.PI, 0);
+                        ctx.stroke();
+
+                        ctx.fillStyle = "#38bdf8"; 
+                        ctx.beginPath();
+                        ctx.ellipse(-4.5, 3, 3, 6, 0, 0, Math.PI * 2);
+                        ctx.ellipse(5.5, 3, 3, 6, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                } else if (this.type === 'potato_mine') {
+                    ctx.fillStyle = "#78350f";
+                    ctx.beginPath();
+                    ctx.ellipse(0, 10, 17, 7, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    if (!this.armed) {
+                        const spGrad = ctx.createRadialGradient(0, 4, 2, 0, 4, 12);
+                        spGrad.addColorStop(0, "#f59e0b");
+                        spGrad.addColorStop(1, "#854d0e");
+                        ctx.fillStyle = spGrad;
+                        ctx.beginPath();
+                        ctx.ellipse(0, 4, 13, 9, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+
+                        ctx.strokeStyle = "#64748b";
+                        ctx.lineWidth = 2.5;
+                        ctx.beginPath();
+                        ctx.moveTo(0, 0);
+                        ctx.lineTo(0, -6);
+                        ctx.stroke();
+
+                        const flashGreen = Math.floor(Date.now() / 400) % 2 === 0;
+                        ctx.fillStyle = flashGreen ? "#22c55e" : "#166534";
+                        ctx.beginPath();
+                        ctx.arc(0, -8, 3.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else {
+                        const spGrad = ctx.createRadialGradient(0, -2, 3, 0, -2, 15);
+                        spGrad.addColorStop(0, "#fef08a");
+                        spGrad.addColorStop(0.5, "#ca8a04");
+                        spGrad.addColorStop(1, "#7c2d12");
+                        ctx.fillStyle = spGrad;
+                        ctx.beginPath();
+                        ctx.ellipse(0, -2, 15, 12, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+
+                        ctx.fillStyle = "#ffffff";
+                        ctx.beginPath();
+                        ctx.arc(-4.5, -4, 3.5, 0, Math.PI * 2);
+                        ctx.arc(4.5, -4, 3.5, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.fillStyle = "#000000";
+                        ctx.beginPath();
+                        ctx.arc(-4.5, -4, 1.5, 0, Math.PI * 2);
+                        ctx.arc(4.5, -4, 1.5, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.strokeStyle = "#475569";
+                        ctx.lineWidth = 2.5;
+                        ctx.beginPath();
+                        ctx.moveTo(0, -12);
+                        ctx.lineTo(0, -21);
+                        ctx.stroke();
+
+                        const flashRed = Math.floor(Date.now() / 150) % 2 === 0;
+                        ctx.fillStyle = flashRed ? "#ef4444" : "#991b1b";
+                        ctx.beginPath();
+                        ctx.arc(0, -23, 5, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                } else if (this.type === 'cherry_bomb') {
+                    const isFlashingRed = Math.floor(Date.now() / 120) % 2 === 0;
+                    ctx.fillStyle = isFlashingRed ? "#f87171" : "#b91c1c";
+                    
+                    ctx.save();
+                    ctx.translate(-11, 5);
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 12, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = "#ffffff";
+                    ctx.beginPath();
+                    ctx.ellipse(-3.5, -2, 2.5, 3.5, 0, 0, Math.PI * 2);
+                    ctx.ellipse(3.5, -2, 2.5, 3.5, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = "#000000";
+                    ctx.beginPath();
+                    ctx.arc(-2.5, -2, 1.2, 0, Math.PI * 2);
+                    ctx.arc(4.5, -2, 1.2, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.strokeStyle = "#000";
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.moveTo(-7, -7);
+                    ctx.lineTo(-1, -4);
+                    ctx.moveTo(7, -7);
+                    ctx.lineTo(1, -4);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    ctx.fillStyle = isFlashingRed ? "#fca5a5" : "#991b1b";
+                    ctx.save();
+                    ctx.translate(11, 8);
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 11, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.restore();
+
+                    ctx.strokeStyle = "#16a34a";
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.moveTo(-11, -2);
+                    ctx.quadraticCurveTo(0, -18, 0, -24);
+                    ctx.moveTo(11, 0);
+                    ctx.quadraticCurveTo(0, -18, 0, -24);
+                    ctx.stroke();
+
+                    if (isFlashingRed) {
+                        ctx.fillStyle = "#fbbf24";
+                        ctx.beginPath();
+                        ctx.arc(0, -26, 4, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+
+                ctx.restore();
+                
+                const barW = (GAME_WIDTH / COLS) * 0.55;
+                const healthPct = Math.max(0, this.health / this.maxHealth);
+                if (healthPct < 1.0) {
+                    ctx.fillStyle = "rgba(220, 38, 38, 0.4)";
+                    ctx.fillRect(this.x - barW / 2, this.y - 32, barW, 4);
+                    ctx.fillStyle = "#10b981";
+                    ctx.fillRect(this.x - barW / 2, this.y - 32, barW * healthPct, 4);
+                }
+            }
+        }
+
+        class Zombie {
+            constructor(row, waveLevel, isBoss = false) {
+                this.row = row;
+                this.x = GAME_WIDTH + 30; 
+                
+                const coords = getClassicCoords(COLS - 1, row);
+                this.y = coords.y;
+
+                this.eating = false;
+                this.walkCycle = Math.random() * 10;
+                this.slowTimer = 0; 
+                this.isBoss = isBoss;
+                
+                const healthMultiplier = Math.pow(1.8, waveLevel - 1);
+
+                if (isBoss) {
+                    this.name = "Gargantuar Boss (Maha Sultan Keliru)";
+                    this.type = "final_boss";
+                    this.color = "#475569"; 
+                    this.health = Math.round(2500 * healthMultiplier); 
+                    this.maxHealth = this.health;
+                    this.label = "الْجَهْلُ الْأَكْبَرُ"; 
+                    this.speed = (0.22 + (waveLevel * 0.05)) * difficultyConfig[selectedDifficulty].speedMult; 
+                } else {
+                    const zombieTypes = [
+                        { name: "Kekeliruan Mutlaq", type: "standard", hp: 120, label: "الْخَطَأ" },
+                        { name: "Conehead Zombie", type: "conehead", hp: 250, label: "الْالْتِبَاس" },
+                        { name: "Buckethead Zombie", type: "buckethead", hp: 400, label: "الشَّك" },
+                        { name: "Disco Zombie", type: "disco", hp: 200, label: "الرَّقْصُ" }
+                    ];
+                    
+                    let chosen = zombieTypes[0];
+                    const rng = Math.random();
+                    if (waveLevel >= 3) {
+                        if (rng > 0.8) chosen = zombieTypes[2]; 
+                        else if (rng > 0.5) chosen = zombieTypes[3]; 
+                        else if (rng > 0.25) chosen = zombieTypes[1]; 
+                    } else if (waveLevel >= 2) {
+                        if (rng > 0.7) chosen = zombieTypes[3]; 
+                        else if (rng > 0.4) chosen = zombieTypes[1]; 
+                    }
+                    
+                    this.name = chosen.name + ` (Kebal Lvl ${waveLevel})`;
+                    this.type = chosen.type;
+                    this.color = chosen.type === 'buckethead' ? '#64748b' : (chosen.type === 'conehead' ? '#f97316' : '#15803d');
+                    this.health = Math.round(chosen.hp * healthMultiplier);
+                    this.maxHealth = this.health;
+                    this.label = chosen.label;
+                    
+                    const waveSpeedBonus = (waveLevel - 1) * 0.25; 
+                    this.speed = (0.35 + (Math.random() * 0.15) + waveSpeedBonus) * difficultyConfig[selectedDifficulty].speedMult; 
+                }
+            }
+
+            update() {
+                this.eating = false;
+                this.walkCycle += this.isBoss ? 0.03 : (this.type === 'disco' ? 0.14 : 0.09); 
+
+                if (this.slowTimer > 0) {
+                    this.slowTimer -= 16.67; 
+                }
+                
+                const col = Math.floor(this.x / (GAME_WIDTH / COLS));
+                const defender = defenders.find(d => d.row === this.row && d.col === col);
+                
+                if (defender) {
+                    if (defender.type === 'potato_mine') {
+                        if (defender.armed) {
+                            triggerPotatoExplosion(defender);
+                            return;
+                        } else {
+                            this.eating = true;
+                            defender.health -= this.isBoss ? 5 : 1;
+                            if (defender.health <= 0) {
+                                defenders = defenders.filter(d => d !== defender);
+                            }
+                        }
+                    } else if (defender.type !== 'cherry_bomb') {
+                        this.eating = true;
+                        defender.health -= this.isBoss ? 4.5 : 0.8;
+                        if (defender.health <= 0) {
+                            defenders = defenders.filter(d => d !== defender);
+                        }
+                    }
+                }
+
+                if (!this.eating) {
+                    const activeSpeed = this.slowTimer > 0 ? this.speed * 0.5 : this.speed;
+                    this.x -= activeSpeed;
+                }
+            }
+
+            draw() {
+                const sizeMult = this.isBoss ? 2.3 : 1.0;
+
+                ctx.save();
+                ctx.translate(this.x, this.y);
+
+                if (this.isBoss) {
+                    const glowRadius = (35 + Math.sin(Date.now() / 150) * 8);
+                    const bossGlow = ctx.createRadialGradient(0, -10, 5, 0, -10, glowRadius);
+                    bossGlow.addColorStop(0, "rgba(168, 85, 247, 0.45)");
+                    bossGlow.addColorStop(1, "rgba(168, 85, 247, 0)");
+                    ctx.fillStyle = bossGlow;
+                    ctx.beginPath();
+                    ctx.arc(0, -10, glowRadius, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                if (this.slowTimer > 0) {
+                    ctx.strokeStyle = "rgba(56, 189, 248, 0.7)";
+                    ctx.lineWidth = 4 * sizeMult;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 22 * sizeMult, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+                ctx.beginPath();
+                ctx.arc(0, 20, 15 * sizeMult, 0, Math.PI * 2);
+                ctx.fill();
+
+                const leftLeg = Math.sin(this.walkCycle) * 8;
+                const rightLeg = -Math.sin(this.walkCycle) * 8;
+
+                ctx.strokeStyle = "#172554"; 
+                ctx.lineWidth = 4.5 * sizeMult;
+                ctx.beginPath();
+                ctx.moveTo(-5 * sizeMult, 10);
+                ctx.lineTo((-5 + leftLeg) * sizeMult, 20);
+                ctx.moveTo(5 * sizeMult, 10);
+                ctx.lineTo((5 + rightLeg) * sizeMult, 20);
+                ctx.stroke();
+
+                ctx.strokeStyle = "#000000";
+                ctx.lineWidth = 2.5 * sizeMult;
+
+                if (this.type === 'disco') {
+                    ctx.fillStyle = "#8b5cf6"; 
+                    ctx.fillRect(-10, -12, 20, 24);
+                    ctx.strokeRect(-10, -12, 20, 24);
+                    ctx.fillStyle = "#ffffff"; 
+                    ctx.beginPath();
+                    ctx.moveTo(-10, -12);
+                    ctx.lineTo(-4, -2);
+                    ctx.lineTo(0, -12);
+                    ctx.lineTo(4, -2);
+                    ctx.lineTo(10, -12);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    ctx.fillStyle = this.slowTimer > 0 ? "#93c5fd" : "#86efac";
+                    ctx.beginPath();
+                    ctx.arc(0, -20, 11, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = "#ea580c"; 
+                    ctx.beginPath();
+                    ctx.arc(0, -29, 16, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.arc(-13, -25, 9, 0, Math.PI * 2);
+                    ctx.arc(13, -25, 9, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = "#ec4899"; 
+                    ctx.beginPath();
+                    ctx.arc(-5, -20, 4, 0, Math.PI * 2);
+                    ctx.arc(5, -20, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = "#ffffff";
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(-9, -20);
+                    ctx.lineTo(9, -20);
+                    ctx.stroke();
+
+                } else if (this.isBoss) {
+                    ctx.fillStyle = "#1e293b"; 
+                    ctx.fillRect(-22, -26, 44, 52);
+                    ctx.strokeRect(-22, -26, 44, 52);
+
+                    ctx.strokeStyle = "#78350f"; 
+                    ctx.lineWidth = 10;
+                    ctx.beginPath();
+                    ctx.moveTo(-35, -25);
+                    ctx.lineTo(35, -12);
+                    ctx.stroke();
+                    ctx.strokeStyle = "#4b5563"; 
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(25, -14);
+                    ctx.lineTo(25, -32);
+                    ctx.moveTo(20, -28);
+                    ctx.lineTo(30, -28);
+                    ctx.stroke();
+
+                    ctx.fillStyle = this.slowTimer > 0 ? "#93c5fd" : "#475569";
+                    ctx.beginPath();
+                    ctx.arc(0, -38, 18, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = "#ef4444";
+                    ctx.beginPath();
+                    ctx.arc(-7, -41, 4.5, 0, Math.PI * 2);
+                    ctx.arc(7, -41, 4.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = "#78350f"; 
+                    ctx.fillRect(-15, 10, 12, 12);
+                    ctx.fillStyle = "#4ade80";
+                    ctx.beginPath();
+                    ctx.arc(-9, 4, 5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                } else {
+                    ctx.fillStyle = "#451a03"; 
+                    ctx.fillRect(-10, -12, 20, 24);
+                    ctx.strokeRect(-10, -12, 20, 24);
+                    
+                    ctx.fillStyle = "#ffffff";
+                    ctx.beginPath();
+                    ctx.moveTo(-4, -12);
+                    ctx.lineTo(0, -5);
+                    ctx.lineTo(4, -12);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    ctx.strokeStyle = "#ef4444"; 
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(0, -5);
+                    ctx.lineTo(Math.sin(this.walkCycle) * 2, 4);
+                    ctx.stroke();
+
+                    ctx.fillStyle = this.slowTimer > 0 ? "#93c5fd" : "#16a34a";
+                    ctx.beginPath();
+                    ctx.arc(0, -20, 11, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = "#ffffff";
+                    ctx.beginPath();
+                    ctx.arc(-4, -22, 3, 0, Math.PI * 2); 
+                    ctx.arc(3, -22, 4.5, 0, Math.PI * 2); 
+                    ctx.fill();
+                    ctx.fillStyle = "#000000";
+                    ctx.beginPath();
+                    ctx.arc(-3, -22, 1, 0, Math.PI * 2);
+                    ctx.arc(2.5, -22, 1.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = "#1e293b";
+                    ctx.fillRect(-4, -15, 8, 4);
+                    ctx.fillStyle = "#ffffff"; 
+                    ctx.fillRect(-3, -15, 1.2, 1.2);
+                    ctx.fillRect(2, -15, 1.2, 1.2);
+
+                    if (this.type === 'conehead') {
+                        ctx.fillStyle = "#f97316"; 
+                        ctx.strokeStyle = "#000000";
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.moveTo(-10, -28);
+                        ctx.lineTo(0, -48);
+                        ctx.lineTo(10, -28);
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.stroke();
+                    } else if (this.type === 'buckethead') {
+                        ctx.fillStyle = "#94a3b8"; 
+                        ctx.strokeStyle = "#475569";
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.moveTo(-11, -28);
+                        ctx.lineTo(-13, -43);
+                        ctx.lineTo(13, -43);
+                        ctx.lineTo(11, -28);
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.stroke();
+                    }
+                }
+
+                ctx.fillStyle = "#fecdd3";
+                ctx.font = `bold ${this.isBoss ? 16 : 13}px 'Amiri'`;
+                ctx.textAlign = "center";
+                ctx.fillText(this.label, 0, -32 * sizeMult);
+
+                ctx.restore();
+
+                const healthPct = Math.max(0, this.health / this.maxHealth);
+                const barW = (GAME_WIDTH / COLS) * 0.55 * sizeMult;
+                ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
+                ctx.fillRect(this.x - barW / 2, this.y - 48 * sizeMult, barW, 4);
+                ctx.fillStyle = this.isBoss ? "#d946ef" : "#ef4444"; 
+                ctx.fillRect(this.x - barW / 2, this.y - 48 * sizeMult, barW * healthPct, 4);
+            }
+        }
+
+        function triggerPotatoExplosion(mine) {
+            playSound('potato_explode');
+            
+            createParticles(mine.x, mine.y, '#78350f', 25); 
+            createParticles(mine.x, mine.y, '#f59e0b', 20); 
+            createParticles(mine.x, mine.y, '#ef4444', 15); 
+            
+            zombies.forEach(z => {
+                if (z.row === mine.row && Math.abs(z.x - mine.x) < 45) {
+                    z.health -= 1200; 
+                }
+            });
+
+            document.getElementById("game-wrapper").classList.add("screen-shake");
+            setTimeout(() => {
+                document.getElementById("game-wrapper").classList.remove("screen-shake");
+            }, 300);
+
+            addCombatLog("💥 SPUDOW! Periuk Api Kentang meletup secara letusan gergasi!", "text-yellow-400 font-bold");
+            defenders = defenders.filter(d => d !== mine);
+        }
+
+        function updateGame() {
+            if (gameOver || !gameStarted || levelWon) return;
+
+            defenders.forEach(d => d.update());
+
+            for (let i = projectiles.length - 1; i >= 0; i--) {
+                const p = projectiles[i];
+                p.x += p.speed;
+
+                const hitZombie = zombies.find(z => z.row === p.row && Math.abs(z.x - p.x) < 25);
+                if (hitZombie) {
+                    hitZombie.health -= p.damage;
+                    playSound('hit');
+
+                    if (p.type === 'snow_pea') {
+                        hitZombie.slowTimer = 6000; 
+                        createParticles(p.x, p.y, '#38bdf8', 12);
+                    } else {
+                        createParticles(p.x, p.y, '#22c55e', 8);
+                    }
+
+                    projectiles.splice(i, 1);
+                    continue;
+                }
+
+                if (p.x > GAME_WIDTH) {
+                    projectiles.splice(i, 1);
+                }
+            }
+
+            for (let i = zombies.length - 1; i >= 0; i--) {
+                const z = zombies[i];
+                z.update();
+
+                if (z.health <= 0) {
+                    score += z.isBoss ? 1000 : (z.maxHealth > 200 ? 150 : 50);
+                    document.getElementById("stat-score").innerText = score;
+                    createParticles(z.x, z.y, z.isBoss ? '#c084fc' : '#10b981', 15);
+                    zombies.splice(i, 1);
+                    
+                    if (z.isBoss) {
+                        addCombatLog("🏆 TAHNIAH! Anda telah memusnahkan salah satu Maha Sultan Keliru!", "text-yellow-400 font-bold animate-pulse");
+                    }
+                    
+                    checkLevelVictory();
+                    continue;
+                }
+
+                const tileWidth = GAME_WIDTH / COLS;
+                const triggerX = tileWidth + 10; 
+                
+                if (z.x < triggerX) {
+                    const rowChariot = chariots.find(c => c.row === z.row);
+                    if (rowChariot && !rowChariot.used && !rowChariot.active) {
+                        rowChariot.active = true;
+                        addCombatLog(`🚜 Mesin Rumput di Baris ${z.row + 1} diaktifkan!`, "text-amber-400 font-bold animate-pulse");
+                    } else if ((!rowChariot || rowChariot.used) && z.x < 15) {
+                        // NYAWA DIBUANG: Sekiranya mesin rumput tiada/sudah digunakan, terus Game Over!
+                        triggerGameOver();
+                        break;
+                    }
+                }
+            }
+
+            chariots.forEach(c => {
+                if (c.active) {
+                    c.x += c.speed;
+                    
+                    // Throttled engine sounds (Every 8 pixels of movement, play sputtered engine note)
+                    if (Math.floor(c.x / c.speed) % 8 === 0) {
+                        playSound('chariot');
+                    }
+                    
+                    zombies.forEach(z => {
+                        if (z.row === c.row && z.x <= c.x + 35 && z.x >= c.x - 35) {
+                            z.health = 0; 
+                        }
+                    });
+
+                    if (c.x > GAME_WIDTH + 100) {
+                        c.active = false;
+                        c.used = true;
+                    }
+                }
+            });
+
+            if (Math.random() < 0.001) {
+                sunsList.push({
+                    x: Math.random() * (GAME_WIDTH - 200) + 100,
+                    y: 0,
+                    amount: 25,
+                    created: Date.now(),
+                    lifeTime: 12000,
+                    floatY: 0,
+                    state: 'float'
+                });
+            }
+
+            const targetX = 50; 
+            const targetY = 50;
+
+            for (let i = sunsList.length - 1; i >= 0; i--) {
+                const s = sunsList[i];
+                
+                if (s.state === 'float' && (Date.now() - s.created > 1200)) {
+                    s.state = 'attract';
+                }
+
+                if (s.state === 'float') {
+                    if (s.y < GAME_HEIGHT * 0.75 && s.floatY < 120) {
+                        s.y += 0.9;
+                        s.floatY += 0.9;
+                    }
+                } else if (s.state === 'attract') {
+                    const dx = targetX - s.x;
+                    const dy = targetY - s.y;
+                    const dist = Math.hypot(dx, dy);
+
+                    if (dist < 25) {
+                        suns += s.amount;
+                        playSound('correct');
+                        createParticles(s.x, s.y, '#fbbf24', 12);
+                        updateSunsHUD();
+                        
+                        const hud = document.getElementById("sun-hud-target");
+                        hud.classList.add("scale-110", "bg-amber-300");
+                        setTimeout(() => {
+                            hud.classList.remove("scale-110", "bg-amber-300");
+                        }, 120);
+
+                        addCombatLog("☀️ Tenaga Kalam dikutip secara automatik!", "text-amber-300");
+                        sunsList.splice(i, 1);
+                    } else {
+                        s.x += dx * 0.12; 
+                        s.y += dy * 0.12;
+                    }
+                }
+            }
+
+            particles.forEach((p, idx) => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.alpha -= 0.025;
+                if (p.alpha <= 0) particles.splice(idx, 1);
+            });
+
+            const now = Date.now();
+            if (waveState === "Persediaan") {
+                if (now - lastZombieSpawn >= spawnInterval) {
+                    lastZombieSpawn = now;
+                    spawnZombie(false); 
+                }
+            }
+        }
+
+        function createParticles(x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x, y,
+                    vx: (Math.random() - 0.5) * 6,
+                    vy: (Math.random() - 0.5) * 6,
+                    color,
+                    alpha: 1.0,
+                    size: Math.random() * 3.5 + 1.5
+                });
+            }
+        }
+
+        function drawGame() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            drawClassicPvZBackground();
+
+            // Lawnmowers / Chariots - Fully Redesigned Fresh Vector Engine Body
+            chariots.forEach(c => {
+                if (!c.used) {
+                    const coords = getClassicCoords(c.col, c.row);
+                    ctx.save();
+                    ctx.translate(c.x, coords.y);
+                    
+                    // 1. Dark green grass catcher bag at the back (left)
+                    ctx.fillStyle = "#1e3a1e";
+                    ctx.strokeStyle = "#14532d";
+                    ctx.lineWidth = 2;
+                    drawRoundedRect(ctx, -24, -10, 14, 18, 4);
+                    ctx.fill();
+                    ctx.stroke();
+                    
+                    // 2. Main red chassis (modern lawnmower look with sleek curves)
+                    const chassisGrad = ctx.createLinearGradient(-10, -15, 15, 10);
+                    chassisGrad.addColorStop(0, "#ef4444");
+                    chassisGrad.addColorStop(0.5, "#dc2626");
+                    chassisGrad.addColorStop(1, "#991b1b");
+                    ctx.fillStyle = chassisGrad;
+                    ctx.strokeStyle = "#450a0a";
+                    ctx.lineWidth = 2.5;
+                    drawRoundedRect(ctx, -12, -14, 28, 24, 6);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // 3. Shiny silver engine block on top
+                    const engineGrad = ctx.createLinearGradient(-5, -24, 10, -14);
+                    engineGrad.addColorStop(0, "#e2e8f0");
+                    engineGrad.addColorStop(1, "#64748b");
+                    ctx.fillStyle = engineGrad;
+                    ctx.strokeStyle = "#334155";
+                    ctx.lineWidth = 2;
+                    drawRoundedRect(ctx, -4, -22, 14, 10, 3);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Engine cooling fins
+                    ctx.strokeStyle = "#475569";
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.moveTo(-1, -19); ctx.lineTo(7, -19);
+                    ctx.moveTo(-1, -16); ctx.lineTo(7, -16);
+                    ctx.stroke();
+
+                    // 4. Exquisite Chrome Exhaust pipe blowing puff particles when active
+                    ctx.strokeStyle = "#cbd5e1";
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(-10, -12);
+                    ctx.quadraticCurveTo(-15, -20, -12, -26);
+                    ctx.stroke();
+                    
+                    // Small black hole of exhaust pipe tip
+                    ctx.fillStyle = "#000000";
+                    ctx.beginPath();
+                    ctx.arc(-12, -26, 1.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    if (c.active && Math.random() < 0.25) {
+                        // Emit exhaust puff smoke particles
+                        createParticles(c.x - 12, coords.y - 26, '#94a3b8', 2);
+                    }
+
+                    // 5. Front shiny spinning blades (right side)
+                    ctx.save();
+                    // If active, let the blade spin visually using rotation
+                    if (c.active) {
+                        ctx.translate(18, -2);
+                        ctx.rotate(Date.now() * 0.05);
+                        ctx.translate(-18, 2);
+                    }
+                    const bladeGrad = ctx.createLinearGradient(12, -10, 24, 6);
+                    bladeGrad.addColorStop(0, "#ffffff");
+                    bladeGrad.addColorStop(1, "#94a3b8");
+                    ctx.fillStyle = bladeGrad;
+                    ctx.strokeStyle = "#475569";
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.arc(18, -2, 8, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    
+                    // Blade inner lines
+                    ctx.strokeStyle = "#cbd5e1";
+                    ctx.beginPath();
+                    ctx.moveTo(10, -2); ctx.lineTo(26, -2);
+                    ctx.moveTo(18, -10); ctx.lineTo(18, 6);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    // 6. Premium alloy wheels with black rubber tires
+                    // Back wheel
+                    ctx.fillStyle = "#1e293b"; // Dark rubber
+                    ctx.strokeStyle = "#0f172a";
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(-14, 11, 7, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    // Alloy rim
+                    ctx.fillStyle = "#94a3b8";
+                    ctx.beginPath();
+                    ctx.arc(-14, 11, 3.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Front wheel
+                    ctx.fillStyle = "#1e293b";
+                    ctx.strokeStyle = "#0f172a";
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(10, 11, 7, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    // Alloy rim
+                    ctx.fillStyle = "#94a3b8";
+                    ctx.beginPath();
+                    ctx.arc(10, 11, 3.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.restore();
+                }
+            });
+
+            defenders.sort((a,b) => a.row - b.row).forEach(d => d.draw());
+
+            projectiles.forEach(p => {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 6.5, 0, Math.PI * 2);
+                ctx.fillStyle = p.type === 'snow_pea' ? "#60a5fa" : "#22c55e"; 
+                ctx.strokeStyle = p.type === 'snow_pea' ? "#1d4ed8" : "#15803d";
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+                ctx.fill();
+            });
+
+            zombies.sort((a,b) => a.y - b.y).forEach(z => z.draw());
+
+            sunsList.forEach(s => {
+                const glow = (22 + Math.sin(Date.now() / 120) * 4);
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, glow, 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(253, 224, 71, 0.22)";
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, 13, 0, Math.PI * 2);
+                ctx.fillStyle = "#fbbf24";
+                ctx.fill();
+
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "bold 13px sans-serif";
+                ctx.textBaseline = "middle";
+                ctx.textAlign = "center";
+                ctx.fillText("☀️", s.x, s.y);
+            });
+
+            particles.forEach(p => {
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+        }
+
+        function handleGridInteractivity(row, col) {
+            if (!selectedSeed) return;
+
+            if (col === 0) {
+                addCombatLog("Sidewalk konkrit ini hanya untuk simpanan Mesin Rumput!", "text-red-400");
+                resetSeedSelection();
+                return;
+            }
+
+            if (selectedSeed === 'shovel') {
+                const existing = defenders.find(d => d.row === row && d.col === col);
+                if (existing) {
+                    createParticles(existing.x, existing.y, '#ef4444', 8);
+                    defenders = defenders.filter(d => d !== existing);
+                    playSound('hit');
+                    addCombatLog("Pahlawan dipadamkan.", "text-slate-400");
+                }
+                resetSeedSelection();
+                return;
+            }
+
+            if (defenders.some(d => d.row === row && d.col === col)) {
+                addCombatLog("Sudah ada benteng di sini!", "text-red-400");
+                resetSeedSelection();
+                return;
+            }
+
+            const cost = seedCosts[selectedSeed];
+            if (suns < cost) {
+                addCombatLog("Tenaga Kalam tidak mencukupi!", "text-red-400");
+                return;
+            }
+
+            suns -= cost;
+            updateSunsHUD();
+
+            const d = new Defender(row, col, selectedSeed);
+            defenders.push(d);
+            playSound('spawn');
+            createParticles(d.x, d.y, '#fbbf24', 6);
+            addCombatLog(`Telah menempatkan ${d.name} di Row ${row+1}, Col ${col}`, "text-emerald-400");
+            resetSeedSelection();
+        }
+
+        function selectSeed(type) {
+            initAudio();
+            document.querySelectorAll(".seed-packet-classic").forEach(p => p.classList.remove("selected"));
+            
+            if (selectedSeed === type) {
+                selectedSeed = null;
+                return;
+            }
+
+            selectedSeed = type;
+            const seedId = type === 'double_canon' ? 'double-canon' : (type === 'snow_canon' ? 'snow-canon' : (type === 'cherry_bomb' ? 'cherry-bomb' : (type === 'potato_mine' ? 'potato-mine' : type)));
+            const chosenElement = document.getElementById(`seed-${seedId}`);
+            if (chosenElement) {
+                chosenElement.classList.add("selected");
+            }
+        }
+
+        function resetSeedSelection() {
+            selectedSeed = null;
+            document.querySelectorAll(".seed-packet-classic").forEach(p => p.classList.remove("selected"));
+        }
+
+        function renderNextQuestion() {
+            const randomIndex = Math.floor(Math.random() * questionsDatabase.length);
+            currentQuestion = questionsDatabase[randomIndex];
+
+            document.getElementById("arabic-sentence-display").innerHTML = currentQuestion.sentence;
+            document.getElementById("question-translation").innerText = `Maksud: "${currentQuestion.trans}"`;
+            document.getElementById("beginner-tip-text").innerText = currentQuestion.tip;
+            document.getElementById("question-topic").innerText = "EASY MODE";
+
+            const card = document.getElementById("question-card");
+            card.classList.add("scale-[1.01]");
+            setTimeout(() => card.classList.remove("scale-[1.01]"), 120);
+        }
+
+        function handleAnswer(answer) {
+            initAudio();
+            if (!currentQuestion) return;
+
+            totalAnswersCount++;
+
+            if (currentQuestion.category === answer) {
+                playSound('correct');
+                combo++;
+                if (combo > maxCombo) maxCombo = combo;
+                correctAnswersCount++;
+
+                suns += 80; 
+                score += 100;
+
+                triggerGoldComboAura();
+                updateSunsHUD();
+                document.getElementById("stat-score").innerText = score;
+
+                addCombatLog(`✅ Betul! Perkataan "${currentQuestion.word}" ialah ${currentQuestion.category}. (+80 Kalam, +100 Skor)`, "text-emerald-400 font-bold");
+
+                defenders.forEach(d => {
+                    if (d.type === 'canon' || d.type === 'double_canon' || d.type === 'snow_canon') {
+                        d.shootFlash = 1.0;
+                        projectiles.push({
+                            x: d.x + 25,
+                            y: d.y - 12,
+                            row: d.row,
+                            speed: 10, 
+                            damage: 25,
+                            type: d.type === 'snow_canon' ? 'snow_pea' : 'pea'
+                        });
+                        if (d.type === 'double_canon') {
+                            setTimeout(() => {
+                                projectiles.push({
+                                    x: d.x + 25,
+                                    y: d.y - 12,
+                                    row: d.row,
+                                    speed: 10,
+                                    damage: 25,
+                                    type: 'pea'
+                                });
+                            }, 150);
+                        }
+                    }
+                });
+                playSound('shoot');
+            } else {
+                playSound('wrong');
+                combo = 0;
+                addCombatLog(`❌ Jawapan kurang tepat! Perkataan "${currentQuestion.word}" sebenarnya ialah ${currentQuestion.category}.`, "text-amber-500 font-bold");
+            }
+
+            updateStatsUI();
+            
+            if (Math.random() > 0.6) {
+                requestNewAIQuestion();
+            } else {
+                renderNextQuestion();
+            }
+        }
+
+        function addCombatLog(msg, colorClass) {
+            const history = document.getElementById("log-history");
+            const element = document.createElement("div");
+            element.className = `${colorClass} py-0.5 border-b border-slate-800/50 leading-relaxed`;
+            element.innerHTML = `<span class="text-[9px] text-slate-500 mr-1">[Log]</span> ${msg}`;
+            history.insertBefore(element, history.firstChild);
+
+            if (history.childNodes.length > 15) {
+                history.removeChild(history.lastChild);
+            }
+        }
+
+        function spawnZombie(isBoss = false) {
+            if (gameOver || levelWon) return;
+            const randomRow = Math.floor(Math.random() * ROWS);
+            const z = new Zombie(randomRow, waveIndex, isBoss);
+            zombies.push(z);
+            playSound('spawn');
+            if (isBoss) {
+                addCombatLog(`🚨 BOSS AGUNG (KEBAL): Maha Sultan Keliru (HP: ${z.health}) telah mendarat di baris ${randomRow + 1}!`, "text-fuchsia-400 font-black animate-pulse");
+            } else {
+                addCombatLog(`⚠️ Seekor ${z.name} muncul (HP: ${z.health}, Speed: ${z.speed.toFixed(1)}) di baris ${randomRow + 1}!`, "text-rose-400");
+            }
+        }
+
+        function startWaveCountdownTimer() {
+            waveCountdown = 60;
+            document.getElementById("stat-wave-state").innerText = `Sedia: ${waveCountdown}s`;
+            
+            let prepTimer = setInterval(() => {
+                if (!gameStarted || gameOver || levelWon) {
+                    clearInterval(prepTimer);
+                    return;
+                }
+
+                if (waveCountdown > 0) {
+                    waveCountdown--;
+                    document.getElementById("stat-wave-state").innerText = `Wave ${waveIndex}: ${waveCountdown}s`;
+                } else {
+                    clearInterval(prepTimer);
+                    triggerSwarmsAndBoss();
+                }
+            }, 1000);
+        }
+
+        function triggerSwarmsAndBoss() {
+            waveState = "Peperangan";
+            document.getElementById("stat-wave-state").innerText = `GELOMBANG ${waveIndex}`;
+            
+            const overlay = document.getElementById("wave-overlay");
+            const bossTitle = document.getElementById("boss-name-announcement");
+            const alertTitle = document.getElementById("wave-alert-title");
+            
+            playSound('explosion');
+
+            if (waveIndex === totalWaves) {
+                alertTitle.innerText = "GELOMBANG TERAKHIR & BOSS!";
+                bossTitle.innerText = "MAHA SULTAN KELIRU (SANGAT KEBAL) TELAH BANGKIT!";
+                overlay.classList.remove("hidden");
+                overlay.classList.add("flex");
+                
+                setTimeout(() => {
+                    const z1 = new Zombie(1, waveIndex, true);
+                    zombies.push(z1);
+                    addCombatLog(`🚨 BOSS 1: ${z1.name} (HP: ${z1.health}) mendarat di baris 2!`, "text-purple-400 font-black");
+                }, 2000);
+
+                setTimeout(() => {
+                    const z2 = new Zombie(3, waveIndex, true);
+                    zombies.push(z2);
+                    addCombatLog(`🚨 BOSS 2: ${z2.name} (HP: ${z2.health}) mendarat di baris 4!`, "text-fuchsia-400 font-black");
+                }, 4000);
+
+                setTimeout(() => {
+                    const z3 = new Zombie(2, waveIndex, true);
+                    zombies.push(z3);
+                    addCombatLog(`🚨 BOSS 3: ${z3.name} (HP: ${z3.health}) mendarat di baris 3!`, "text-pink-400 font-black");
+                }, 6000);
+
+                for (let r = 0; r < ROWS; r++) {
+                    setTimeout(() => spawnZombie(false), r * 500);
+                    setTimeout(() => spawnZombie(false), r * 600 + 300);
+                }
+            } else {
+                alertTitle.innerText = `GELOMBANG ${waveIndex} BERMULA!`;
+                bossTitle.innerText = "SEGEROMBOLAN ZOMBI KEBAL MEMULAKAN SERANGAN!";
+                overlay.classList.remove("hidden");
+                overlay.classList.add("flex");
+
+                for (let i = 0; i < 6; i++) {
+                    setTimeout(() => spawnZombie(false), i * 400);
+                }
+            }
+
+            setTimeout(() => {
+                overlay.classList.add("hidden");
+                overlay.classList.remove("flex");
+            }, 3000);
+        }
+
+        function checkLevelVictory() {
+            if (waveIndex >= totalWaves && zombies.length === 0 && waveState === "Peperangan") {
+                triggerVictory();
+            } else if (zombies.length === 0 && waveState === "Peperangan") {
+                waveIndex++;
+                waveState = "Persediaan";
+                addCombatLog(`Gelombang ${waveIndex-1} berjaya dipertahankan! Zombi Gelombang ${waveIndex} akan berjalan jauh lebih laju!`, "text-cyan-400 font-bold");
+                startWaveCountdownTimer();
+            }
+        }
+
+        function updateSunsHUD() {
+            document.getElementById("stat-sun").innerText = suns;
+            Object.keys(seedCosts).forEach(type => {
+                const seedId = type === 'double_canon' ? 'double-canon' : (type === 'snow_canon' ? 'snow-canon' : (type === 'cherry_bomb' ? 'cherry-bomb' : (type === 'potato_mine' ? 'potato-mine' : type)));
+                const element = document.getElementById(`seed-${seedId}`);
+                if (element) {
+                    if (suns < seedCosts[type]) {
+                        element.classList.add("opacity-50");
+                    } else {
+                        element.classList.remove("opacity-50");
+                    }
+                }
+            });
+        }
+
+        function updateStatsUI() {
+            const comboContainer = document.getElementById("combo-container");
+            const comboText = document.getElementById("stat-combo");
+            
+            if (combo >= 2) {
+                comboText.innerText = combo;
+                comboContainer.classList.remove("opacity-0", "scale-90");
+                comboContainer.classList.add("opacity-100", "scale-100");
+            } else {
+                comboContainer.classList.remove("opacity-100", "scale-100");
+                comboContainer.classList.add("opacity-0", "scale-90");
+            }
+        }
+
+        function triggerGoldComboAura() {
+            const display = document.getElementById("arabic-sentence-display");
+            display.classList.add("text-emerald-400");
+            setTimeout(() => display.classList.remove("text-emerald-400"), 400);
+        }
+
+        function triggerGameOver() {
+            gameOver = true;
+            playSound('wrong');
+            document.getElementById("go-score").innerText = score;
+            document.getElementById("go-combo").innerText = maxCombo;
+            document.getElementById("gameover-screen").classList.remove("hidden");
+            document.getElementById("gameover-screen").classList.add("flex");
+        }
+
+        function triggerVictory() {
+            levelWon = true;
+            playSound('victory');
+
+            const accuracyPct = totalAnswersCount > 0 ? Math.round((correctAnswersCount / totalAnswersCount) * 100) : 100;
+            document.getElementById("v-score").innerText = score;
+            document.getElementById("v-accuracy").innerText = `${accuracyPct}%`;
+            document.getElementById("v-combo").innerText = maxCombo;
+
+            let rank = "Guardian Muda";
+            if (score > 1800) rank = "Imam Nahu Sibuya 🏆";
+            else if (score > 900) rank = "Pakar Al-Jurjani";
+            else rank = "Pelajar Prihatin";
+            document.getElementById("v-rank").innerText = rank;
+
+            document.getElementById("victory-screen").classList.remove("hidden");
+            document.getElementById("victory-screen").classList.add("flex");
+        }
+
+        function toggleInstructionModal() {
+            const modal = document.getElementById("instruction-modal");
+            if (modal.classList.contains("hidden")) {
+                modal.classList.remove("hidden");
+                modal.classList.add("flex");
+            } else {
+                modal.classList.remove("flex");
+                modal.classList.add("hidden");
+            }
+        }
+
+        function loop() {
+            updateGame();
+            drawGame();
+            requestAnimationFrame(loop);
+        }
+
+        canvas.addEventListener("click", function (event) {
+            initAudio();
+            
+            const rect = canvas.getBoundingClientRect();
+            const clickCanvasX = (event.clientX - rect.left) * (canvas.width / rect.width) / window.devicePixelRatio;
+            const clickCanvasY = (event.clientY - rect.top) * (canvas.height / rect.height) / window.devicePixelRatio;
+
+            for (let i = sunsList.length - 1; i >= 0; i--) {
+                const s = sunsList[i];
+                const dist = Math.hypot(s.x - clickCanvasX, s.y - clickCanvasY);
+                if (dist < 35) {
+                    s.state = 'attract'; 
+                    return;
+                }
+            }
+
+            const tileWidth = GAME_WIDTH / COLS;
+            const tileHeight = (GAME_HEIGHT - BOARD_TOP - BOARD_BOTTOM_MARGIN) / ROWS;
+
+            const clickedCol = Math.floor(clickCanvasX / tileWidth);
+            const clickedRow = Math.floor((clickCanvasY - BOARD_TOP) / tileHeight);
+
+            if (clickedRow >= 0 && clickedRow < ROWS && clickedCol >= 0 && clickedCol < COLS) {
+                handleGridInteractivity(clickedRow, clickedCol);
+            }
+        });
+
+        document.getElementById("btn-start").addEventListener("click", () => {
+            initAudio();
+            gameStarted = true;
+            document.getElementById("start-screen").classList.add("hidden");
+            
+            const config = difficultyConfig[selectedDifficulty];
+            suns = config.suns;
+            spawnInterval = config.spawnInterval;
+
+            const topicBadge = document.getElementById("question-topic");
+            if (topicBadge) {
+                topicBadge.className = `text-[9px] px-2 py-0.5 rounded-full font-black ${config.badgeClass}`;
+                topicBadge.innerText = config.label;
+            }
+
+            resizeCanvas();
+            initChariots();
+            updateSunsHUD();
+            renderNextQuestion();
+            startWaveCountdownTimer();
+            
+            requestAnimationFrame(loop);
+        });
+
+        window.addEventListener("resize", () => {
+            if (gameStarted) {
+                resizeCanvas();
+            }
+        });
+
+        window.onload = function() {
+            resizeCanvas();
+        };
+    </script>
+</body>
+</html>
